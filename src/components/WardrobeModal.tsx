@@ -126,7 +126,7 @@ export function WardrobeModal({
         hopZ: walking ? Math.abs(Math.sin(t * 7.2)) * 4.5 : 0,
         scared: false,
       };
-      drawCharacter(ctx, width * 0.5, 224, girl, palette, hs, 1.4);
+      drawCharacter(ctx, width * 0.5, 224, girl, palette, hs, 1.4, t);
 
       rafId = requestAnimationFrame(loop);
     };

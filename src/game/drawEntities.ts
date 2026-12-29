@@ -1,5 +1,6 @@
 import dadSpriteUrl from '../assets/images/dad_sprite_1798508743883.jpg';
 import { createSpriteLoader } from './spriteKey';
+import { drawAnimatedDad } from './spriteRig';
 import type { DadState, MapTile, WolfState } from './types';
 
 const dadLoader = createSpriteLoader(dadSpriteUrl, 760);
@@ -545,20 +546,16 @@ export function drawDad(
 
   // Taller than the heroine (172 vs 156) so he reads clearly as her protective father
   const targetHeight = 172 * scale;
-  const aspect = sprite.width / sprite.height;
-  const drawW = targetHeight * aspect;
-  const drawH = targetHeight;
-
-  ctx.save();
-  ctx.translate(cx, cy + bob * scale);
-  ctx.scale(dad.facing, 1);
-  ctx.rotate(tilt);
-
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(sprite.canvas, -drawW * sprite.footAnchorX, -drawH, drawW, drawH);
-
-  ctx.restore();
+  drawAnimatedDad(ctx, sprite, {
+    x: cx,
+    y: cy + bob * scale,
+    drawH: targetHeight,
+    facing: dad.facing,
+    time,
+    phase: dad.phase,
+    walking: dad.walking,
+    tilt,
+  });
 }
 
 export function drawDadLabel(

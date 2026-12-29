@@ -933,7 +933,7 @@ export function drawHomeScene(
     drawDad(ctx, rugX - 88 * scale, charBaseY - 2 * scale, dadState, scale * 1.15, time, false);
   }
 
-  // 7. Live Chibi little girl standing peacefully inside her home (limbs strictly still!)
+  // 7. Live heroine with gentle breathing, hair/cloak sway, head tilt, and umbrella motion
   const blinkCycle = time % 3.6;
   const girlState: CharacterPhysics = {
     gx: 0,
@@ -950,7 +950,7 @@ export function drawHomeScene(
     hopZ: 0,
     scared: false,
   };
-  drawCharacter(ctx, rugX + (width >= 480 ? 44 * scale : 0), charBaseY, girlState, palette, hairStyle, scale * 0.96);
+  drawCharacter(ctx, rugX + (width >= 480 ? 44 * scale : 0), charBaseY, girlState, palette, hairStyle, scale * 0.96, time);
 
   // 8. Soft floating dust motes catching sunlight in the cozy room
   ctx.save();

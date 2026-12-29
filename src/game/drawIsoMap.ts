@@ -1178,7 +1178,8 @@ export function drawIsoWorld(
           char,
           palette,
           hairStyle,
-          m.charScale
+          m.charScale,
+          time
         ),
     });
   }

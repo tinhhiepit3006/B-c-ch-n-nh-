@@ -1,5 +1,6 @@
 import heroineSpriteUrl from '../assets/images/heroine_sprite_1798508128808.jpg';
 import { createSpriteLoader } from './spriteKey';
+import { drawAnimatedHeroine } from './spriteRig';
 import type { CharacterPhysics, HairStyle, OutfitPalette } from './types';
 
 const PALETTE_FILTERS: Record<string, string> = {
@@ -18,16 +19,18 @@ export function drawCharacter(
   char: CharacterPhysics,
   palette: OutfitPalette,
   hairStyle: HairStyle,
-  scale = 0.56
+  scale = 0.56,
+  time?: number
 ): void {
   const filter = PALETTE_FILTERS[palette.id] ?? 'none';
   const sprite = heroineLoader.get(palette.id, filter);
+  const nowSec = time ?? performance.now() * 0.001;
   const walking = char.moving && char.animState !== 'idle';
   const walkSin = walking ? Math.sin(char.phase) : 0;
   const bobY = walking ? -Math.abs(walkSin) * 6.5 : 0;
-  const tilt = walking ? walkSin * 0.065 : char.scared ? Math.sin(performance.now() * 0.05) * 0.045 : 0;
-  const squashX = walking ? 1 + Math.abs(walkSin) * 0.035 : 1;
-  const squashY = walking ? 1 - Math.abs(walkSin) * 0.025 : 1;
+  const tilt = walking ? walkSin * 0.048 : char.scared ? Math.sin(nowSec * 32) * 0.032 : 0;
+  const squashX = walking ? 1 + Math.abs(walkSin) * 0.025 : 1;
+  const squashY = walking ? 1 - Math.abs(walkSin) * 0.02 : 1;
   const drawY = screenY - char.hopZ;
 
   // Grounded soft contact shadow aligned right beneath her boots
@@ -58,18 +61,17 @@ export function drawCharacter(
   }
 
   const targetHeight = (hairStyle === 'bob' ? 146 : 156) * scale;
-  const aspect = sprite.width / sprite.height;
-  const drawW = targetHeight * aspect;
-  const drawH = targetHeight;
-
-  ctx.save();
-  ctx.translate(screenX, drawY + bobY * scale);
-  ctx.scale(char.facing * squashX, squashY);
-  ctx.rotate(tilt);
-
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(sprite.canvas, -drawW * sprite.footAnchorX, -drawH, drawW, drawH);
-
-  ctx.restore();
+  drawAnimatedHeroine(ctx, sprite, {
+    x: screenX,
+    y: drawY + bobY * scale,
+    drawH: targetHeight,
+    facing: char.facing,
+    time: nowSec,
+    phase: char.phase,
+    walking,
+    scared: char.scared,
+    squashX,
+    squashY,
+    tilt,
+  });
 }

@@ -126,7 +126,7 @@ export function WardrobeModal({
         hopZ: walking ? Math.abs(Math.sin(t * 7.2)) * 4.5 : 0,
         scared: false,
       };
-      drawCharacter(ctx, width * 0.5, 224, girl, palette, hs, 1.55);
+      drawCharacter(ctx, width * 0.5, 224, girl, palette, hs, 1.4);
 
       rafId = requestAnimationFrame(loop);
     };
@@ -236,8 +236,8 @@ export function WardrobeModal({
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    ['pigtails', 'Buộc 2 bên', 'Tung tăng đáng yêu'],
-                    ['bob', 'Tóc bob', 'Gọn gàng dịu dàng'],
+                    ['pigtails', 'Bản chuẩn', 'Dáng thanh thoát'],
+                    ['bob', 'Nhỏ gọn', 'Dáng gọn gàng'],
                   ] as Array<[HairStyle, string, string]>
                 ).map(([style, label, sub]) => {
                   const selected = hairStyle === style;

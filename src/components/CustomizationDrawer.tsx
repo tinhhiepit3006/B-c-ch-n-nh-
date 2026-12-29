@@ -57,8 +57,8 @@ export function CustomizationDrawer({
           <div className="flex flex-col gap-1">
             {(
               [
-                ['pigtails', 'Buộc 2 bên'],
-                ['bob', 'Tóc bob'],
+                ['pigtails', 'Bản chuẩn'],
+                ['bob', 'Nhỏ gọn'],
               ] as Array<[HairStyle, string]>
             ).map(([style, label]) => (
               <button

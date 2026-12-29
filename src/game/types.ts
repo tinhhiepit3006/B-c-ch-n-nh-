@@ -4,6 +4,8 @@ export type GamePhase = 'playing' | 'wolf_attack' | 'lost' | 'won';
 
 export type TimeOfDay = 'day' | 'sunset';
 
+export type UiTheme = 'cute' | 'xianxia';
+
 export type HairStyle = 'pigtails' | 'bob';
 
 export type TileTerrain = 'grass' | 'river' | 'mountain' | 'tree' | 'bush' | 'mud';
@@ -310,6 +312,7 @@ export interface GameSnapshot {
   paletteId: string;
   hairStyle: HairStyle;
   timeOfDay: TimeOfDay;
+  uiTheme: UiTheme;
   items: ItemsInventory;
   quickItems: QuickItemsInventory;
   disguiseActive: boolean;

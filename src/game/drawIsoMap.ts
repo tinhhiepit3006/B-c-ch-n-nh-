@@ -17,6 +17,11 @@ import {
   drawWolf,
   drawWolfPeekEyes,
 } from './drawEntities';
+import {
+  drawBoardFormationCircle,
+  drawXianxiaBackdrop,
+  drawXianxiaForegroundFx,
+} from './drawXianxiaMapFx';
 import type {
   CharacterPhysics,
   DadState,
@@ -32,6 +37,7 @@ import type {
   PatrolWolfData,
   TileMapData,
   TimeOfDay,
+  UiTheme,
   WolfState,
 } from './types';
 
@@ -344,7 +350,8 @@ function drawBridge(
   map: TileMapData,
   tile: MapTile,
   m: IsoMetrics,
-  theme: BoardTheme
+  theme: BoardTheme,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
   const { gx, gy } = tile;
   const n = map.tiles[gy - 1]?.[gx]?.terrain === 'river';
@@ -416,11 +423,12 @@ function drawBridge(
     ctx.stroke();
   }
 
+  const isXianxia = uiTheme === 'xianxia';
   for (const side of [-1, 1]) {
     const rx = wideX * side;
     const ry = wideY * side;
-    ctx.strokeStyle = isFragile ? '#A86220' : theme.woodDark;
-    ctx.lineWidth = isFragile ? 1.8 : 2.0;
+    ctx.strokeStyle = isFragile ? '#A86220' : isXianxia ? '#A62C38' : theme.woodDark;
+    ctx.lineWidth = isFragile ? 1.8 : isXianxia ? 2.4 : 2.0;
     if (isFragile) ctx.setLineDash([5, 3]);
     ctx.beginPath();
     ctx.moveTo(-alongX * 0.92 + rx, -alongY * 0.92 + ry - 8);
@@ -429,8 +437,23 @@ function drawBridge(
     ctx.setLineDash([]);
 
     for (const t of [-0.9, 0, 0.9]) {
-      ctx.fillStyle = isFragile ? '#C47727' : theme.woodDark;
+      ctx.fillStyle = isFragile ? '#C47727' : isXianxia ? '#941E32' : theme.woodDark;
       ctx.fillRect(alongX * t + rx - 2, alongY * t + ry - 11, 4, 12);
+      if (isXianxia && !isFragile) {
+        ctx.fillStyle = '#F7D27E';
+        ctx.fillRect(alongX * t + rx - 2.6, alongY * t + ry - 13, 5.2, 2.8);
+        if (t !== 0) {
+          // Tiny glowing red shrine lantern orb on each corner post
+          ctx.fillStyle = 'rgba(255, 110, 96, 0.55)';
+          ctx.beginPath();
+          ctx.arc(alongX * t + rx, alongY * t + ry - 15.5, 4.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFE4A0';
+          ctx.beginPath();
+          ctx.arc(alongX * t + rx, alongY * t + ry - 15.5, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
   }
 
@@ -458,7 +481,9 @@ function drawMountainProp(
   map: TileMapData,
   tile: MapTile,
   m: IsoMetrics,
-  theme: BoardTheme
+  theme: BoardTheme,
+  uiTheme: UiTheme = 'xianxia',
+  isQuick = false
 ): void {
   const { gx, gy } = tile;
   const c = gridToScreen(gx, gy, m);
@@ -527,7 +552,7 @@ function drawMountainProp(
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(130, 148, 160, 0.28)';
+    ctx.fillStyle = uiTheme === 'xianxia' ? 'rgba(92, 76, 134, 0.36)' : 'rgba(130, 148, 160, 0.28)';
     ctx.beginPath();
     ctx.moveTo(apexX, apexY);
     ctx.lineTo(mx, my);
@@ -535,6 +560,26 @@ function drawMountainProp(
     ctx.lineTo(rx, ry);
     ctx.closePath();
     ctx.fill();
+  }
+
+  // Glowing anime spirit crystal / magma energy veins along Xianxia cliff faces
+  if (uiTheme === 'xianxia') {
+    ctx.strokeStyle = isQuick ? 'rgba(255, 102, 86, 0.78)' : 'rgba(138, 232, 255, 0.72)';
+    ctx.lineWidth = Math.max(1.1, m.halfW * 0.032);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(apexX - spreadW * 0.22, apexY + peakH * 0.45);
+    ctx.lineTo(apexX - spreadW * 0.36, apexY + peakH * 0.68);
+    ctx.lineTo(apexX - spreadW * 0.2, apexY + peakH * 0.85);
+    ctx.stroke();
+
+    // Sharp cel-shaded moonlight rim edge on peak
+    ctx.strokeStyle = isQuick ? 'rgba(255, 168, 128, 0.65)' : 'rgba(235, 224, 255, 0.68)';
+    ctx.lineWidth = Math.max(1.2, m.halfW * 0.032);
+    ctx.beginPath();
+    ctx.moveTo(apexX, apexY);
+    ctx.lineTo(-spreadW * 0.88, spreadH * 0.18);
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -545,16 +590,18 @@ function drawTreeProp(
   tile: MapTile,
   m: IsoMetrics,
   theme: BoardTheme,
-  time: number
+  time: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
   const c = gridToScreen(tile.gx, tile.gy, m);
   const s = m.halfW / 46;
   const sway = Math.sin(time * 1.6 + tile.gx * 1.3 + tile.gy * 0.9) * 1.6 * s;
+  const isXianxia = uiTheme === 'xianxia';
 
   ctx.save();
   ctx.translate(c.x, c.y + 2);
 
-  ctx.fillStyle = 'rgba(28, 48, 28, 0.24)';
+  ctx.fillStyle = isXianxia ? 'rgba(20, 14, 30, 0.28)' : 'rgba(28, 48, 28, 0.24)';
   ctx.beginPath();
   ctx.ellipse(5 * s, 2 * s, 19 * s, 9 * s, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -566,19 +613,67 @@ function drawTreeProp(
     ctx.fill();
 
     ctx.translate(sway, 0);
-    ctx.fillStyle = theme.treeDark;
-    ctx.beginPath();
-    ctx.arc(-9 * s, -30 * s, 14 * s, 0, Math.PI * 2);
-    ctx.arc(10 * s, -29 * s, 13 * s, 0, Math.PI * 2);
-    ctx.arc(0, -40 * s, 16 * s, 0, Math.PI * 2);
-    ctx.fill();
+    if (isXianxia) {
+      // Dramatic anime cel-shaded weeping Sakura tree with glowing rim light!
+      const glow = ctx.createRadialGradient(0, -37 * s, 4 * s, 0, -37 * s, 28 * s);
+      glow.addColorStop(0, 'rgba(255, 152, 198, 0.36)');
+      glow.addColorStop(1, 'rgba(255, 152, 198, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -37 * s, 28 * s, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = theme.treeLight;
-    ctx.beginPath();
-    ctx.arc(-6 * s, -35 * s, 12 * s, 0, Math.PI * 2);
-    ctx.arc(8 * s, -34 * s, 10 * s, 0, Math.PI * 2);
-    ctx.arc(0, -44 * s, 13 * s, 0, Math.PI * 2);
-    ctx.fill();
+      // Deep magenta-plum shadow crown
+      ctx.fillStyle = '#9C2D5B';
+      ctx.strokeStyle = '#3B1028';
+      ctx.lineWidth = 1.4 * s;
+      ctx.beginPath();
+      ctx.arc(-11 * s, -29 * s, 14 * s, 0, Math.PI * 2);
+      ctx.arc(11 * s, -28 * s, 13 * s, 0, Math.PI * 2);
+      ctx.arc(0, -41 * s, 17 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Mid anime sakura pink cel layer
+      ctx.fillStyle = '#FF8DB8';
+      ctx.beginPath();
+      ctx.arc(-7 * s, -34 * s, 12.2 * s, 0, Math.PI * 2);
+      ctx.arc(8 * s, -33 * s, 10.6 * s, 0, Math.PI * 2);
+      ctx.arc(0, -44 * s, 13.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp luminous moonlit blossom highlights
+      ctx.fillStyle = '#FFEAF2';
+      ctx.beginPath();
+      ctx.arc(-5 * s, -47 * s, 6.8 * s, 0, Math.PI * 2);
+      ctx.arc(6.5 * s, -39 * s, 5.2 * s, 0, Math.PI * 2);
+      ctx.arc(-12 * s, -34 * s, 4.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hanging willow-like blossom wisps swaying gracefully
+      ctx.strokeStyle = 'rgba(255, 198, 222, 0.85)';
+      ctx.lineWidth = 1.6 * s;
+      for (const wx of [-14, -7, 9, 15]) {
+        ctx.beginPath();
+        ctx.moveTo(wx * s, -26 * s);
+        ctx.quadraticCurveTo((wx + sway * 1.4) * s, -16 * s, (wx + sway * 2.2) * s, -8 * s);
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = theme.treeDark;
+      ctx.beginPath();
+      ctx.arc(-9 * s, -30 * s, 14 * s, 0, Math.PI * 2);
+      ctx.arc(10 * s, -29 * s, 13 * s, 0, Math.PI * 2);
+      ctx.arc(0, -40 * s, 16 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = theme.treeLight;
+      ctx.beginPath();
+      ctx.arc(-6 * s, -35 * s, 12 * s, 0, Math.PI * 2);
+      ctx.arc(8 * s, -34 * s, 10 * s, 0, Math.PI * 2);
+      ctx.arc(0, -44 * s, 13 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else {
     ctx.fillStyle = theme.treeTrunk;
     ctx.fillRect(-3.5 * s, -15 * s, 7 * s, 17 * s);
@@ -606,6 +701,17 @@ function drawTreeProp(
     ctx.lineTo(11 * s, -39 * s);
     ctx.closePath();
     ctx.fill();
+
+    if (isXianxia) {
+      // Subtle pale frost/blossom tip on pine crest
+      ctx.fillStyle = 'rgba(255, 232, 240, 0.52)';
+      ctx.beginPath();
+      ctx.moveTo(0, -61 * s);
+      ctx.lineTo(-5 * s, -51 * s);
+      ctx.lineTo(5 * s, -51 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
 
   ctx.restore();
@@ -616,11 +722,13 @@ function drawBushProp(
   tile: MapTile,
   m: IsoMetrics,
   theme: BoardTheme,
-  time: number
+  time: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
   const c = gridToScreen(tile.gx, tile.gy, m);
   const s = m.halfW / 46;
   const sway = Math.sin(time * 2.1 + tile.gx * 2 + tile.gy) * 0.9 * s + tile.rustle * 6 * s;
+  const isXianxia = uiTheme === 'xianxia';
 
   ctx.save();
   ctx.translate(c.x + sway, c.y + 3);
@@ -644,10 +752,16 @@ function drawBushProp(
   ctx.arc(0, -10.5 * s, 7 * s, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = tile.variant % 2 === 0 ? theme.berry : '#FFF9E8';
+  ctx.fillStyle = isXianxia
+    ? tile.variant % 2 === 0
+      ? '#FFD1DF'
+      : '#F59BB5'
+    : tile.variant % 2 === 0
+      ? theme.berry
+      : '#FFF9E8';
   ctx.beginPath();
-  ctx.arc(-5 * s, -9 * s, 2.0 * s, 0, Math.PI * 2);
-  ctx.arc(6 * s, -7 * s, 1.8 * s, 0, Math.PI * 2);
+  ctx.arc(-5 * s, -9 * s, 2.1 * s, 0, Math.PI * 2);
+  ctx.arc(6 * s, -7 * s, 1.9 * s, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -659,7 +773,7 @@ interface TerrainCache {
   width: number;
   height: number;
   dpr: number;
-  timeOfDay: TimeOfDay;
+  timeOfDay: string;
   collectedMask: string;
 }
 
@@ -686,10 +800,12 @@ function getOrBuildTerrainCanvas(
   map: TileMapData,
   m: IsoMetrics,
   theme: BoardTheme,
-  timeOfDay: TimeOfDay,
+  themeCacheKey: string,
   width: number,
   height: number,
-  dpr: number
+  dpr: number,
+  uiTheme: UiTheme = 'xianxia',
+  isQuick = false
 ): HTMLCanvasElement {
   const mask = buildCollectedMask(map);
   if (
@@ -697,7 +813,7 @@ function getOrBuildTerrainCanvas(
     terrainCache.width === width &&
     terrainCache.height === height &&
     terrainCache.dpr === dpr &&
-    terrainCache.timeOfDay === timeOfDay &&
+    terrainCache.timeOfDay === themeCacheKey &&
     terrainCache.collectedMask === mask
   ) {
     return terrainCache.canvas;
@@ -793,6 +909,7 @@ function getOrBuildTerrainCanvas(
         tctx.textBaseline = 'middle';
         tctx.fillText('2', c.x, c.y + 1);
       } else {
+        const isXianxia = uiTheme === 'xianxia';
         drawRoundedDiamondBlock(
           tctx,
           c.x,
@@ -802,25 +919,55 @@ function getOrBuildTerrainCanvas(
           m.tileDepth,
           m.cornerRadius,
           tile.isHome
-            ? '#DFCF9E'
+            ? isXianxia
+              ? isQuick
+                ? '#783B4A'
+                : '#4E3F6E'
+              : '#DFCF9E'
             : tile.safePoint && !tile.safePoint.collected
-            ? '#DCE2A2'
+            ? isXianxia
+              ? isQuick
+                ? '#5E3852'
+                : '#3D5F6E'
+              : '#DCE2A2'
             : isAlt
             ? theme.grassA
             : theme.grassB,
           theme.grassSideLeft,
           theme.grassSideRight,
-          tile.isHome ? '#F7E7BE' : theme.grassRim
+          tile.isHome
+            ? isXianxia
+              ? '#F7D27E'
+              : '#F7E7BE'
+            : tile.safePoint && !tile.safePoint.collected && isXianxia
+            ? '#88ECFF'
+            : theme.grassRim
         );
 
         if (tile.isStart) {
-          tctx.fillStyle = 'rgba(240, 232, 210, 0.72)';
-          tctx.strokeStyle = 'rgba(136, 120, 96, 0.55)';
-          tctx.lineWidth = 1.4;
-          tctx.beginPath();
-          tctx.ellipse(c.x, c.y, m.halfW * 0.34, m.halfH * 0.34, 0, 0, Math.PI * 2);
-          tctx.fill();
-          tctx.stroke();
+          if (isXianxia) {
+            // Carved glowing lotus/Taiji spirit medallion start tile
+            tctx.fillStyle = 'rgba(20, 14, 34, 0.56)';
+            tctx.strokeStyle = isQuick ? '#FF9888' : '#8CEEFF';
+            tctx.lineWidth = 1.6;
+            tctx.beginPath();
+            tctx.ellipse(c.x, c.y, m.halfW * 0.42, m.halfH * 0.42, 0, 0, Math.PI * 2);
+            tctx.fill();
+            tctx.stroke();
+            tctx.strokeStyle = 'rgba(248, 212, 130, 0.72)';
+            tctx.lineWidth = 1.1;
+            tctx.beginPath();
+            tctx.ellipse(c.x, c.y, m.halfW * 0.24, m.halfH * 0.24, 0, 0, Math.PI * 2);
+            tctx.stroke();
+          } else {
+            tctx.fillStyle = 'rgba(240, 232, 210, 0.72)';
+            tctx.strokeStyle = 'rgba(136, 120, 96, 0.55)';
+            tctx.lineWidth = 1.4;
+            tctx.beginPath();
+            tctx.ellipse(c.x, c.y, m.halfW * 0.34, m.halfH * 0.34, 0, 0, Math.PI * 2);
+            tctx.fill();
+            tctx.stroke();
+          }
         }
       }
     }
@@ -830,7 +977,7 @@ function getOrBuildTerrainCanvas(
   terrainCache.width = width;
   terrainCache.height = height;
   terrainCache.dpr = dpr;
-  terrainCache.timeOfDay = timeOfDay;
+  terrainCache.timeOfDay = themeCacheKey;
   terrainCache.collectedMask = mask;
   return cCanvas;
 }
@@ -862,16 +1009,128 @@ export function drawIsoWorld(
     hunterWolves: HunterWolfData[];
     meatBait: MeatBaitState;
     disguisePos: GridPoint | null;
-  }
+  },
+  uiTheme: UiTheme = 'xianxia'
 ): void {
-  const theme = THEMES[timeOfDay];
+  const xianxiaThemes: Record<TimeOfDay, BoardTheme> = {
+    day: {
+      bgTop: '#1B1A42',
+      bgBottom: '#9A5478',
+      boardShadow: 'rgba(14, 8, 30, 0.55)',
+      grassA: '#3D6E6B',
+      grassB: '#335E5E',
+      grassSideLeft: '#203647',
+      grassSideRight: '#152536',
+      grassRim: '#78C8BE',
+      riverTop: '#3EA8C9',
+      riverDeep: '#1E5B88',
+      riverFoam: 'rgba(218, 248, 255, 0.85)',
+      stoneTop: '#5E5378',
+      stoneSideLeft: '#3E3654',
+      stoneSideRight: '#2B243D',
+      mountainLight: '#8E82AB',
+      mountainMid: '#594E78',
+      mountainDark: '#362D52',
+      snowCap: '#FFEAF4',
+      treeTrunk: '#3B1E2E',
+      treeDark: '#264F54',
+      treeLight: '#498A87',
+      bushDark: '#2B5754',
+      bushLight: '#4E8F85',
+      berry: '#FF8AB8',
+      wood: '#94433B',
+      woodDark: '#4D1A22',
+    },
+    sunset: {
+      bgTop: '#0B0920',
+      bgBottom: '#4F2862',
+      boardShadow: 'rgba(6, 4, 16, 0.65)',
+      grassA: '#2D5259',
+      grassB: '#25444D',
+      grassSideLeft: '#18283A',
+      grassSideRight: '#101B29',
+      grassRim: '#68B4C4',
+      riverTop: '#3282B8',
+      riverDeep: '#183F6B',
+      riverFoam: 'rgba(178, 232, 255, 0.82)',
+      stoneTop: '#4B4468',
+      stoneSideLeft: '#302B48',
+      stoneSideRight: '#211C33',
+      mountainLight: '#7A709E',
+      mountainMid: '#4A416A',
+      mountainDark: '#2A2342',
+      snowCap: '#E6E0FF',
+      treeTrunk: '#291524',
+      treeDark: '#1E3C47',
+      treeLight: '#386A73',
+      bushDark: '#1E4247',
+      bushLight: '#3B6F73',
+      berry: '#FF6B94',
+      wood: '#7D2F3A',
+      woodDark: '#3D141F',
+    },
+  };
+  const isQuick = !!quickState?.isQuickMode;
+  const baseTheme = uiTheme === 'xianxia' ? xianxiaThemes[timeOfDay] : THEMES[timeOfDay];
+  const theme: BoardTheme = isQuick
+    ? uiTheme === 'xianxia'
+      ? {
+          ...baseTheme,
+          bgTop: '#0D0514',
+          bgBottom: '#7A1A2E',
+          boardShadow: 'rgba(20, 4, 12, 0.72)',
+          grassA: '#4B364A',
+          grassB: '#3F2C40',
+          grassSideLeft: '#261729',
+          grassSideRight: '#1A0E1D',
+          grassRim: '#D96678',
+          riverTop: '#8C2F4C',
+          riverDeep: '#4F162C',
+          riverFoam: 'rgba(255, 198, 168, 0.78)',
+        }
+      : {
+          ...baseTheme,
+          bgTop: '#574252',
+          bgBottom: '#C98A74',
+          boardShadow: 'rgba(28, 10, 18, 0.44)',
+        }
+    : baseTheme;
+  const themeCacheKey = `${uiTheme}|${timeOfDay}|${isQuick ? 'q' : 'n'}`;
 
-  // Clean atmospheric sky backdrop
-  const bg = ctx.createLinearGradient(0, 0, 0, height);
-  bg.addColorStop(0, theme.bgTop);
-  bg.addColorStop(1, theme.bgBottom);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
+  if (uiTheme === 'xianxia') {
+    // Full dramatic anime Xianxia celestial sky, astral moon/eclipse, peaks & crystal shards!
+    drawXianxiaBackdrop(ctx, width, height, time, timeOfDay, isQuick);
+  } else {
+    // Classic Cute storybook sky backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, theme.bgTop);
+    bg.addColorStop(1, theme.bgBottom);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    const orbX = width * 0.82;
+    const orbY = height * 0.16;
+    const orbR = Math.min(54, Math.max(30, width * 0.045));
+    const orbGlow = ctx.createRadialGradient(orbX, orbY, orbR * 0.5, orbX, orbY, orbR * 2.8);
+    if (isQuick) {
+      orbGlow.addColorStop(0, 'rgba(255, 160, 96, 0.42)');
+      orbGlow.addColorStop(1, 'rgba(255, 160, 96, 0)');
+    } else {
+      orbGlow.addColorStop(0, timeOfDay === 'sunset' ? 'rgba(255, 214, 150, 0.42)' : 'rgba(255, 252, 220, 0.35)');
+      orbGlow.addColorStop(1, 'rgba(255, 252, 220, 0)');
+    }
+    ctx.fillStyle = orbGlow;
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, orbR * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = isQuick ? '#FFB46E' : timeOfDay === 'sunset' ? '#FFE0A3' : '#FFFBE0';
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, orbR * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   ctx.save();
   // Brief screen shake during wolf ambush!
@@ -881,10 +1140,25 @@ export function drawIsoWorld(
     ctx.translate(sx, sy);
   }
 
+  // Grand rotating cultivation magic circle floating beneath the Xianxia island board!
+  if (uiTheme === 'xianxia') {
+    const centerBoard = gridToScreen((map.size - 1) * 0.5, (map.size - 1) * 0.5, m);
+    drawBoardFormationCircle(
+      ctx,
+      centerBoard.x,
+      centerBoard.y + m.tileDepth + 14,
+      map.size * m.halfW * 0.78,
+      map.size * m.halfH * 0.78,
+      time,
+      isQuick,
+      timeOfDay === 'sunset'
+    );
+  }
+
   // Blit cached static 10x10 terrain board in ONE fast drawImage call!
   const currentTransform = ctx.getTransform();
   const dpr = Math.max(1, Math.min(2, currentTransform.a || 1));
-  const cachedBoard = getOrBuildTerrainCanvas(map, m, theme, timeOfDay, width, height, dpr);
+  const cachedBoard = getOrBuildTerrainCanvas(map, m, theme, themeCacheKey, width, height, dpr, uiTheme, isQuick);
   ctx.drawImage(cachedBoard, 0, 0, width, height);
 
   const innerHW = m.halfW - m.gap;
@@ -899,7 +1173,7 @@ export function drawIsoWorld(
         drawRiverRipples(ctx, tile, c.x, c.y + 4, m, theme, time);
       }
       if (tile.bridge) {
-        drawBridge(ctx, map, tile, m, theme);
+        drawBridge(ctx, map, tile, m, theme, uiTheme);
       }
     }
   }
@@ -1055,17 +1329,17 @@ export function drawIsoWorld(
       if (tile.terrain === 'mountain') {
         items.push({
           depth: gx + gy + 0.05,
-          draw: () => drawMountainProp(ctx, map, tile, m, theme),
+          draw: () => drawMountainProp(ctx, map, tile, m, theme, uiTheme, isQuick),
         });
       } else if (tile.terrain === 'tree') {
         items.push({
           depth: gx + gy + 0.05,
-          draw: () => drawTreeProp(ctx, tile, m, theme, time),
+          draw: () => drawTreeProp(ctx, tile, m, theme, time, uiTheme),
         });
       } else if (tile.terrain === 'bush') {
         items.push({
           depth: gx + gy - 0.06,
-          draw: () => drawBushProp(ctx, tile, m, theme, time),
+          draw: () => drawBushProp(ctx, tile, m, theme, time, uiTheme),
         });
       }
       if (tile.safePoint) {
@@ -1073,7 +1347,7 @@ export function drawIsoWorld(
           depth: gx + gy - 0.04,
           draw: () => {
             const sc = gridToScreen(gx, gy, m);
-            drawSafePoint(ctx, tile, sc.x, sc.y, propScale, time);
+            drawSafePoint(ctx, tile, sc.x, sc.y, propScale, time, uiTheme);
           },
         });
       }
@@ -1101,7 +1375,7 @@ export function drawIsoWorld(
           depth: gx + gy + 0.04,
           draw: () => {
             const sc = gridToScreen(gx, gy, m);
-            drawHomeCottage(ctx, sc.x, sc.y, propScale, time, timeOfDay === 'sunset', homeLocked);
+            drawHomeCottage(ctx, sc.x, sc.y, propScale, time, timeOfDay === 'sunset', homeLocked, uiTheme);
           },
         });
       }
@@ -1113,7 +1387,7 @@ export function drawIsoWorld(
     const pws = gridToScreen(pw.gx, pw.gy, m);
     items.push({
       depth: pw.gx + pw.gy + 0.07,
-      draw: () => drawPatrolWolf(ctx, pws.x, pws.y, pw.facing, Math.max(0.56, m.charScale * 1.15), time),
+      draw: () => drawPatrolWolf(ctx, pws.x, pws.y, pw.facing, Math.max(0.56, m.charScale * 1.15), time, uiTheme),
     });
   }
 
@@ -1131,7 +1405,7 @@ export function drawIsoWorld(
     const dadScreen = gridToScreen(dad.gx, dad.gy, m);
     items.push({
       depth: dad.gx + dad.gy + 0.06,
-      draw: () => drawDad(ctx, dadScreen.x, dadScreen.y + 1, dad, m.charScale * 0.96, time),
+      draw: () => drawDad(ctx, dadScreen.x, dadScreen.y + 1, dad, m.charScale * 0.96, time, true, uiTheme),
     });
   }
 
@@ -1179,7 +1453,8 @@ export function drawIsoWorld(
           palette,
           hairStyle,
           m.charScale,
-          time
+          time,
+          uiTheme
         ),
     });
   }
@@ -1251,8 +1526,22 @@ export function drawIsoWorld(
 
   // Soft cozy Fog-of-War cloud veil on unexplored tiles (Home lantern always peeks through!)
   if (map.fogEnabled && phase === 'playing') {
-    const fogFill = timeOfDay === 'sunset' ? 'rgba(66, 62, 88, 0.78)' : 'rgba(222, 234, 240, 0.84)';
-    const puffFill = timeOfDay === 'sunset' ? 'rgba(92, 86, 114, 0.35)' : 'rgba(255, 255, 255, 0.55)';
+    const fogFill =
+      uiTheme === 'xianxia'
+        ? isQuick
+          ? 'rgba(42, 12, 26, 0.86)'
+          : 'rgba(26, 18, 48, 0.86)'
+        : timeOfDay === 'sunset'
+          ? 'rgba(66, 62, 88, 0.78)'
+          : 'rgba(222, 234, 240, 0.84)';
+    const puffFill =
+      uiTheme === 'xianxia'
+        ? isQuick
+          ? 'rgba(138, 34, 58, 0.34)'
+          : 'rgba(92, 68, 148, 0.36)'
+        : timeOfDay === 'sunset'
+          ? 'rgba(92, 86, 114, 0.35)'
+          : 'rgba(255, 255, 255, 0.55)';
     const fogHW = m.halfW * 1.04;
     const fogHH = m.halfH * 1.06;
     ctx.save();
@@ -1288,7 +1577,8 @@ export function drawIsoWorld(
         time,
         hw.confused,
         hw.paused,
-        quickState.meatBait.active
+        quickState.meatBait.active,
+        uiTheme
       );
     }
   }
@@ -1301,7 +1591,7 @@ export function drawIsoWorld(
       if (map.fogEnabled && !tile.explored && !tile.isHome && phase === 'playing') continue;
       if (tile.safePoint) {
         const sc = gridToScreen(gx, gy, m);
-        drawSafePointLabel(ctx, tile, sc.x, sc.y, propScale, time);
+        drawSafePointLabel(ctx, tile, sc.x, sc.y, propScale, time, uiTheme);
       }
       if (tile.hasKey && !tile.keyCollected) {
         const sc = gridToScreen(gx, gy, m);
@@ -1309,14 +1599,14 @@ export function drawIsoWorld(
       }
       if (tile.isHome) {
         const sc = gridToScreen(gx, gy, m);
-        drawHomeLabel(ctx, sc.x, sc.y, propScale, time, homeLocked);
+        drawHomeLabel(ctx, sc.x, sc.y, propScale, time, homeLocked, uiTheme);
       }
     }
   }
 
   if (dad.active) {
     const ds = gridToScreen(dad.gx, dad.gy, m);
-    drawDadLabel(ctx, ds.x, ds.y, m.charScale * 0.96, time);
+    drawDadLabel(ctx, ds.x, ds.y, m.charScale * 0.96, time, uiTheme);
   }
 
   // Crisp rising floating labels (+5 bước!, Về nhà!, Hết bước!)
@@ -1333,6 +1623,41 @@ export function drawIsoWorld(
     ctx.strokeText(ft.text, fs.x, fs.y - ft.z);
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, fs.x, fs.y - ft.z);
+    ctx.restore();
+  }
+
+  // Foreground anime sakura storm, spirit wisps, rising ember streaks & vignette
+  if (uiTheme === 'xianxia') {
+    drawXianxiaForegroundFx(ctx, width, height, time, isQuick, timeOfDay === 'sunset');
+  } else if (isQuick) {
+    ctx.save();
+    for (let i = 0; i < 14; i++) {
+      const px =
+        ((Math.sin(i * 49.7) * 0.5 + 0.5) * width + time * (20 + (i % 4) * 5) + Math.sin(time * 0.8 + i) * 26) %
+          (width + 32) -
+        16;
+      const py = height - (((Math.cos(i * 31.3) * 0.5 + 0.5) * height + time * (24 + (i % 3) * 6)) % (height + 32)) + 16;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.globalAlpha = 0.45 + (Math.sin(time * 3 + i) + 1) * 0.2;
+      ctx.fillStyle = i % 2 === 0 ? '#FFAA64' : '#F25E66';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.2 + (i % 2) * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    const vig = ctx.createRadialGradient(
+      width * 0.5,
+      height * 0.5,
+      Math.min(width, height) * 0.36,
+      width * 0.5,
+      height * 0.5,
+      Math.max(width, height) * 0.72
+    );
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(42, 10, 18, 0.32)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, width, height);
     ctx.restore();
   }
 

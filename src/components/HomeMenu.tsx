@@ -9,6 +9,7 @@ import {
   LogIn,
   Map as MapIcon,
   RotateCcw,
+  Settings,
   Shirt,
   Star,
   Volume2,
@@ -24,6 +25,7 @@ import {
   OUTFIT_PALETTES,
   type HairStyle,
   type TimeOfDay,
+  type UiTheme,
 } from '../game/types';
 import {
   GUEST_MAX_LEVEL,
@@ -38,9 +40,10 @@ import { DailyLoginModal } from './DailyLoginModal';
 import { DailyQuestsModal } from './DailyQuestsModal';
 import { GuideBookModal } from './GuideBookModal';
 import { MapSelectModal } from './MapSelectModal';
+import { SettingsModal } from './SettingsModal';
 import { WardrobeModal } from './WardrobeModal';
 
-type ActiveModal = 'none' | 'account' | 'wardrobe' | 'guide' | 'daily' | 'quests' | 'maps';
+type ActiveModal = 'none' | 'account' | 'wardrobe' | 'guide' | 'daily' | 'quests' | 'maps' | 'settings';
 
 interface HomeMenuProps {
   savedLevel: number;
@@ -51,6 +54,7 @@ interface HomeMenuProps {
   paletteId: string;
   hairStyle: HairStyle;
   timeOfDay: TimeOfDay;
+  uiTheme: UiTheme;
   soundEnabled: boolean;
   user: User | null;
   authLoading: boolean;
@@ -73,6 +77,7 @@ interface HomeMenuProps {
   onChangePalette: (paletteId: string) => void;
   onChangeHairStyle: (style: HairStyle) => void;
   onChangeTimeOfDay: (timeOfDay: TimeOfDay) => void;
+  onChangeUiTheme: (theme: UiTheme) => void;
   onToggleSound: () => void;
 }
 
@@ -85,6 +90,7 @@ export function HomeMenu({
   paletteId,
   hairStyle,
   timeOfDay,
+  uiTheme,
   soundEnabled,
   user,
   authLoading,
@@ -107,14 +113,15 @@ export function HomeMenu({
   onChangePalette,
   onChangeHairStyle,
   onChangeTimeOfDay,
+  onChangeUiTheme,
   onToggleSound,
 }: HomeMenuProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [activeModal, setActiveModal] = useState<ActiveModal>('none');
   const [hoveredHotspot, setHoveredHotspot] = useState<HomeHotspotId | null>(null);
 
-  const prefsRef = useRef({ paletteId, hairStyle, timeOfDay, hoveredHotspot });
-  prefsRef.current = { paletteId, hairStyle, timeOfDay, hoveredHotspot };
+  const prefsRef = useRef({ paletteId, hairStyle, timeOfDay, uiTheme, hoveredHotspot });
+  prefsRef.current = { paletteId, hairStyle, timeOfDay, uiTheme, hoveredHotspot };
 
   const dailyClaimable = user !== null && canClaimDailyReward(loginStreakDay, lastClaimDate);
   const claimableQuests = user !== null ? getClaimableQuestsCount(questState) : 0;
@@ -163,10 +170,11 @@ export function HomeMenu({
         paletteId: pid,
         hairStyle: hs,
         timeOfDay: tod,
+        uiTheme: theme,
         hoveredHotspot: hov,
       } = prefsRef.current;
       const palette = OUTFIT_PALETTES.find((p) => p.id === pid) ?? OUTFIT_PALETTES[0];
-      drawHomeScene(ctx, width, height, palette, hs, tod, elapsed, hov);
+      drawHomeScene(ctx, width, height, palette, hs, tod, elapsed, hov, theme);
       rafId = requestAnimationFrame(loop);
     };
 
@@ -222,27 +230,35 @@ export function HomeMenu({
   };
 
   const isSunset = timeOfDay === 'sunset';
+  const isXianxia = uiTheme === 'xianxia';
+  const topBtnBase = isXianxia
+    ? 'border-[#C9A462]/45 bg-[#1D162B]/92 text-[#FAF2E6] hover:bg-[#2A203E] focus-visible:outline-[#E3BC70]'
+    : 'border-[#3B251B]/18 bg-[#FFFCF5]/96 text-[#3B251B] hover:bg-white focus-visible:outline-[#C85E54]';
 
   return (
     <div className="relative h-screen w-screen overflow-hidden select-none">
-      {/* Live animated cozy cottage interior with interactive wardrobe & bookshelf */}
+      {/* Live animated home scene tailored to active theme */}
       <canvas
         ref={canvasRef}
         onPointerMove={handleCanvasPointerMove}
         onPointerLeave={() => setHoveredHotspot(null)}
         onPointerDown={handleCanvasPointerDown}
         className={`block h-full w-full ${hoveredHotspot ? 'cursor-pointer' : 'cursor-default'}`}
-        aria-label="Cảnh trong nhà ấm cúng với tủ đồ, kệ sách, bé gái và ba"
+        aria-label={
+          isXianxia
+            ? 'Đình nguyệt môn hoa anh đào với tủ đồ, kệ sách và hai nhân vật'
+            : 'Cảnh trong nhà ấm cúng với tủ đồ, kệ sách, bé gái và ba'
+        }
       />
 
-      {/* Top bar: Left Account + 7-day Login Gift, Right Rooms & Sound */}
+      {/* Top bar: Left Account + 7-day Login Gift, Right Rooms, Settings & Sound */}
       <div className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-3.5 py-3.5 sm:px-7 sm:py-5">
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Account login / profile button */}
           <button
             type="button"
             onClick={() => setActiveModal('account')}
-            className="inline-flex h-10 max-w-[195px] items-center gap-2 rounded-xl border border-[#3B251B]/18 bg-[#FFFCF5]/96 px-2.5 text-xs font-semibold text-[#3B251B] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C85E54] sm:px-3 sm:text-[13px]"
+            className={`inline-flex h-10 max-w-[195px] items-center gap-2 rounded-xl border px-2.5 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3 sm:text-[13px] ${topBtnBase}`}
             title={user ? 'Xem tài khoản & tiến độ đám mây' : 'Đăng nhập Google để lưu tiến độ'}
           >
             {user ? (
@@ -328,15 +344,17 @@ export function HomeMenu({
           </button>
         </div>
 
-        {/* Right cozy room actions */}
+        {/* Right cozy room actions + Settings + Sound */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setActiveModal('wardrobe')}
-            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C85E54] sm:text-[13px] ${
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px] ${
               activeModal === 'wardrobe'
-                ? 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
-                : 'border-[#3B251B]/18 bg-[#FFFCF5]/96 text-[#3B251B] hover:bg-white'
+                ? isXianxia
+                  ? 'border-[#E3BC70] bg-[#B62E3A] text-[#FAF2E6]'
+                  : 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
+                : topBtnBase
             }`}
             title="Mở phòng thay đồ"
           >
@@ -347,10 +365,12 @@ export function HomeMenu({
           <button
             type="button"
             onClick={() => setActiveModal('guide')}
-            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C85E54] sm:text-[13px] ${
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px] ${
               activeModal === 'guide'
-                ? 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
-                : 'border-[#3B251B]/18 bg-[#FFFCF5]/96 text-[#3B251B] hover:bg-white'
+                ? isXianxia
+                  ? 'border-[#E3BC70] bg-[#B62E3A] text-[#FAF2E6]'
+                  : 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
+                : topBtnBase
             }`}
             title="Mở kệ sách hướng dẫn trò chơi"
           >
@@ -360,51 +380,82 @@ export function HomeMenu({
 
           <button
             type="button"
+            onClick={() => setActiveModal('settings')}
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3 sm:text-[13px] ${
+              activeModal === 'settings'
+                ? isXianxia
+                  ? 'border-[#E3BC70] bg-[#B62E3A] text-[#FAF2E6]'
+                  : 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
+                : topBtnBase
+            }`}
+            title="Cài đặt giao diện & âm thanh"
+            aria-label="Cài đặt"
+          >
+            <Settings className="h-4 w-4" />
+            <span className="hidden md:inline">Cài đặt</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleSound}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#3B251B]/18 bg-[#FFFCF5]/96 text-[#3B251B] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C85E54]"
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 ${topBtnBase}`}
             aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
-              <Volume2 className="h-4 w-4 text-[#2F6A4A]" />
+              <Volume2 className={`h-4 w-4 ${isXianxia ? 'text-[#E3BC70]' : 'text-[#2F6A4A]'}`} />
             ) : (
-              <VolumeX className="h-4 w-4 text-[#6B5A4E]" />
+              <VolumeX className={`h-4 w-4 ${isXianxia ? 'text-[#A697AB]' : 'text-[#6B5A4E]'}`} />
             )}
           </button>
         </div>
       </div>
 
-      {/* Top-center storybook title framed over the upper cottage wall */}
+      {/* Top-center title framed cleanly over upper wall / moon gate */}
       <header className="pointer-events-none fixed inset-x-0 top-16 z-10 flex flex-col items-center px-4 text-center sm:top-12">
         <h1
           className={`font-display text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl ${
-            isSunset
-              ? 'text-[#FFF7EA] drop-shadow-[0_3px_0_rgba(59,37,27,0.7)]'
-              : 'text-[#3B251B] drop-shadow-[0_2px_0_rgba(255,250,238,0.85)]'
+            isXianxia
+              ? 'text-[#FFF4E0] drop-shadow-[0_3px_10px_rgba(18,10,28,0.8)]'
+              : isSunset
+                ? 'text-[#FFF7EA] drop-shadow-[0_3px_0_rgba(59,37,27,0.7)]'
+                : 'text-[#3B251B] drop-shadow-[0_2px_0_rgba(255,250,238,0.85)]'
           }`}
         >
           Bước Chân Nhỏ
         </h1>
         <p
           className={`mt-1 text-sm font-medium sm:text-base ${
-            isSunset
-              ? 'text-[#FDEBD2] drop-shadow-[0_1px_3px_rgba(48,28,18,0.55)]'
-              : 'text-[#6A4A35]'
+            isXianxia
+              ? 'text-[#F2D3C9] drop-shadow-[0_1px_4px_rgba(16,10,24,0.85)]'
+              : isSunset
+                ? 'text-[#FDEBD2] drop-shadow-[0_1px_3px_rgba(48,28,18,0.55)]'
+                : 'text-[#6A4A35]'
           }`}
         >
           Hành trình tìm đường về nhà
         </p>
       </header>
 
-      {/* Bottom-center mode dock resting on the wooden plank floor */}
+      {/* Bottom-center mode dock */}
       <footer className="fixed inset-x-0 bottom-5 z-20 flex flex-col items-center gap-2.5 px-4 sm:bottom-7">
         <div className="flex w-full max-w-[460px] flex-col gap-2.5 sm:flex-row sm:items-stretch sm:justify-center">
           {/* Mode 1: Chế độ thường */}
           <button
             type="button"
             onClick={() => onStartNormal(displaySavedLevel)}
-            className="group flex flex-1 items-center gap-3 rounded-2xl border-2 border-[#3B251B] bg-[#C85E54] px-4 py-3 text-left text-[#FFFDF8] shadow-[0_4px_0_#3B251B] transition hover:-translate-y-0.5 hover:bg-[#D46B60] active:translate-y-0.5 active:shadow-[0_2px_0_#3B251B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFF7EA]"
+            className={`group flex flex-1 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isXianxia
+                ? 'border-[#E3BC70] bg-[#A82734] text-[#FFF8EC] shadow-[0_4px_0_#4F101A] hover:bg-[#BC313F] active:shadow-[0_2px_0_#4F101A] focus-visible:outline-[#E3BC70]'
+                : 'border-[#3B251B] bg-[#C85E54] text-[#FFFDF8] shadow-[0_4px_0_#3B251B] hover:bg-[#D46B60] active:shadow-[0_2px_0_#3B251B] focus-visible:outline-[#FFF7EA]'
+            }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#3B251B]/25 bg-[#FFF6E8]/20">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                isXianxia
+                  ? 'border-[#E3BC70]/45 bg-[#FFF4DC]/15'
+                  : 'border-[#3B251B]/25 bg-[#FFF6E8]/20'
+              }`}
+            >
               <Compass className="h-5 w-5" />
             </div>
             <div className="min-w-0 leading-tight">
@@ -421,16 +472,30 @@ export function HomeMenu({
           <button
             type="button"
             onClick={onStartQuick}
-            className="group flex flex-1 items-center gap-3 rounded-2xl border-2 border-[#3B251B] bg-[#FFFCF5]/95 px-4 py-3 text-left text-[#3B251B] shadow-[0_4px_0_#3B251B] transition hover:-translate-y-0.5 hover:bg-white active:translate-y-0.5 active:shadow-[0_2px_0_#3B251B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C85E54]"
+            className={`group flex flex-1 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isXianxia
+                ? 'border-[#C9A462]/80 bg-[#1F182F]/95 text-[#FAF2E6] shadow-[0_4px_0_#0D0916] hover:bg-[#2B2240] active:shadow-[0_2px_0_#0D0916] focus-visible:outline-[#E3BC70]'
+                : 'border-[#3B251B] bg-[#FFFCF5]/95 text-[#3B251B] shadow-[0_4px_0_#3B251B] hover:bg-white active:shadow-[0_2px_0_#3B251B] focus-visible:outline-[#C85E54]'
+            }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#3B251B]/15 bg-[#FCE7D2] text-[#B84A24]">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                isXianxia
+                  ? 'border-[#C9A462]/35 bg-[#C9A462]/15 text-[#F0CC82]'
+                  : 'border-[#3B251B]/15 bg-[#FCE7D2] text-[#B84A24]'
+              }`}
+            >
               <Zap className="h-5 w-5" />
             </div>
             <div className="min-w-0 leading-tight">
               <div className="font-display text-base font-bold whitespace-nowrap sm:text-[17px]">
                 Chế độ nhanh
               </div>
-              <div className="mt-0.5 text-xs font-medium text-[#9A4220] whitespace-nowrap tabular-nums">
+              <div
+                className={`mt-0.5 text-xs font-medium whitespace-nowrap tabular-nums ${
+                  isXianxia ? 'text-[#E3C89A]' : 'text-[#9A4220]'
+                }`}
+              >
                 {quickBestLevel > 1 ? `Sói bao vây · Kỷ lục Map ${quickBestLevel}` : 'Sói bao vây'}
               </div>
             </div>
@@ -500,8 +565,23 @@ export function HomeMenu({
         />
       )}
 
+      {activeModal === 'settings' && (
+        <SettingsModal
+          uiTheme={uiTheme}
+          timeOfDay={timeOfDay}
+          soundEnabled={soundEnabled}
+          paletteId={paletteId}
+          hairStyle={hairStyle}
+          onChangeUiTheme={onChangeUiTheme}
+          onChangeTimeOfDay={onChangeTimeOfDay}
+          onToggleSound={onToggleSound}
+          onClose={() => setActiveModal('none')}
+        />
+      )}
+
       {activeModal === 'wardrobe' && (
         <WardrobeModal
+          uiTheme={uiTheme}
           paletteId={paletteId}
           hairStyle={hairStyle}
           timeOfDay={timeOfDay}
@@ -512,7 +592,7 @@ export function HomeMenu({
         />
       )}
 
-      {activeModal === 'guide' && <GuideBookModal onClose={() => setActiveModal('none')} />}
+      {activeModal === 'guide' && <GuideBookModal uiTheme={uiTheme} onClose={() => setActiveModal('none')} />}
 
       {activeModal === 'maps' && (
         <MapSelectModal

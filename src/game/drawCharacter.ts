@@ -1,7 +1,8 @@
 import heroineSpriteUrl from '../assets/images/heroine_sprite_1798508128808.jpg';
+import { drawCuteGirl } from './drawCuteCharacters';
 import { createSpriteLoader } from './spriteKey';
 import { drawAnimatedHeroine } from './spriteRig';
-import type { CharacterPhysics, HairStyle, OutfitPalette } from './types';
+import type { CharacterPhysics, HairStyle, OutfitPalette, UiTheme } from './types';
 
 const PALETTE_FILTERS: Record<string, string> = {
   berry: 'none',
@@ -20,11 +21,17 @@ export function drawCharacter(
   palette: OutfitPalette,
   hairStyle: HairStyle,
   scale = 0.56,
-  time?: number
+  time?: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  const nowSec = time ?? performance.now() * 0.001;
+  if (uiTheme === 'cute') {
+    drawCuteGirl(ctx, screenX, screenY, char, palette, hairStyle, scale, nowSec);
+    return;
+  }
+
   const filter = PALETTE_FILTERS[palette.id] ?? 'none';
   const sprite = heroineLoader.get(palette.id, filter);
-  const nowSec = time ?? performance.now() * 0.001;
   const walking = char.moving && char.animState !== 'idle';
   const walkSin = walking ? Math.sin(char.phase) : 0;
   const bobY = walking ? -Math.abs(walkSin) * 6.5 : 0;

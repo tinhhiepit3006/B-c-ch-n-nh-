@@ -24,9 +24,10 @@ import {
   drawKeyProp,
   drawPatrolWolf,
 } from '../game/drawEntities';
-import type { DadState } from '../game/types';
+import type { DadState, UiTheme } from '../game/types';
 
 interface GuideBookModalProps {
+  uiTheme?: UiTheme;
   onClose: () => void;
 }
 
@@ -42,7 +43,7 @@ const TABS: Array<{ id: GuideTab; label: string; icon: typeof BookOpen }> = [
 
 type SpriteKind = 'home' | 'dad' | 'key' | 'berry' | 'flower' | 'wolf';
 
-function GuideSprite({ kind }: { kind: SpriteKind }) {
+function GuideSprite({ kind, uiTheme = 'xianxia' }: { kind: SpriteKind; uiTheme?: UiTheme }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ function GuideSprite({ kind }: { kind: SpriteKind }) {
           facing: 1,
           phase: 0,
         };
-        drawDad(ctx, w * 0.5, 59, dadState, 0.32, t, false);
+        drawDad(ctx, w * 0.5, 59, dadState, uiTheme === 'cute' ? 0.37 : 0.32, t, false, uiTheme);
       } else if (kind === 'key') {
         drawKeyProp(ctx, w * 0.5, 42, 1.05, t);
       } else if (kind === 'berry') {
@@ -104,7 +105,7 @@ function GuideSprite({ kind }: { kind: SpriteKind }) {
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [kind]);
+  }, [kind, uiTheme]);
 
   return (
     <canvas
@@ -115,7 +116,7 @@ function GuideSprite({ kind }: { kind: SpriteKind }) {
   );
 }
 
-export function GuideBookModal({ onClose }: GuideBookModalProps) {
+export function GuideBookModal({ uiTheme = 'xianxia', onClose }: GuideBookModalProps) {
   const [tab, setTab] = useState<GuideTab>('gameplay');
 
   return (
@@ -196,7 +197,7 @@ export function GuideBookModal({ onClose }: GuideBookModalProps) {
               </div>
 
               <div className="flex flex-col gap-3 rounded-xl border border-[#2E7D52]/25 bg-[#F2FAF5] p-4 sm:flex-row sm:items-center">
-                <GuideSprite kind="dad" />
+                <GuideSprite kind="dad" uiTheme={uiTheme} />
                 <div>
                   <h3 className="font-display text-base font-bold text-[#245C3E]">
                     Người đồng hành: Ba của bé

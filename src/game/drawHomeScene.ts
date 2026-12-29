@@ -1,6 +1,7 @@
 import { drawCharacter } from './drawCharacter';
 import { drawDad } from './drawEntities';
-import type { CharacterPhysics, DadState, HairStyle, OutfitPalette, TimeOfDay } from './types';
+import { drawXianxiaHomeScene } from './drawXianxiaHomeScene';
+import type { CharacterPhysics, DadState, HairStyle, OutfitPalette, TimeOfDay, UiTheme } from './types';
 
 const INK = '#3B251B';
 
@@ -798,8 +799,14 @@ export function drawHomeScene(
   hairStyle: HairStyle,
   timeOfDay: TimeOfDay,
   time: number,
-  hoveredHotspot: HomeHotspotId | null = null
+  hoveredHotspot: HomeHotspotId | null = null,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  if (uiTheme === 'xianxia') {
+    drawXianxiaHomeScene(ctx, width, height, palette, hairStyle, timeOfDay, time, hoveredHotspot);
+    return;
+  }
+
   const isSunset = timeOfDay === 'sunset';
   const theme = INTERIOR_THEMES[timeOfDay];
   const floorY = Math.round(height * 0.67);
@@ -930,10 +937,10 @@ export function drawHomeScene(
   };
   const charBaseY = rugY + 8 * scale;
   if (width >= 480) {
-    drawDad(ctx, rugX - 88 * scale, charBaseY - 2 * scale, dadState, scale * 1.15, time, false);
+    drawDad(ctx, rugX - 88 * scale, charBaseY - 2 * scale, dadState, scale * 1.15, time, false, 'cute');
   }
 
-  // 7. Live heroine with gentle breathing, hair/cloak sway, head tilt, and umbrella motion
+  // 7. Live Chibi little girl standing peacefully inside her cozy cottage
   const blinkCycle = time % 3.6;
   const girlState: CharacterPhysics = {
     gx: 0,
@@ -950,7 +957,7 @@ export function drawHomeScene(
     hopZ: 0,
     scared: false,
   };
-  drawCharacter(ctx, rugX + (width >= 480 ? 44 * scale : 0), charBaseY, girlState, palette, hairStyle, scale * 0.96, time);
+  drawCharacter(ctx, rugX + (width >= 480 ? 44 * scale : 0), charBaseY, girlState, palette, hairStyle, scale * 0.96, time, 'cute');
 
   // 8. Soft floating dust motes catching sunlight in the cozy room
   ctx.save();

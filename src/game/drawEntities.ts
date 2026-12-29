@@ -1,7 +1,8 @@
 import dadSpriteUrl from '../assets/images/dad_sprite_1798508743883.jpg';
+import { drawCuteDad } from './drawCuteCharacters';
 import { createSpriteLoader } from './spriteKey';
 import { drawAnimatedDad } from './spriteRig';
-import type { DadState, MapTile, WolfState } from './types';
+import type { DadState, MapTile, UiTheme, WolfState } from './types';
 
 const dadLoader = createSpriteLoader(dadSpriteUrl, 760);
 
@@ -17,8 +18,254 @@ export function drawHomeCottage(
   s: number,
   time: number,
   isSunset: boolean,
-  locked = false
+  locked = false,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  if (uiTheme === 'xianxia') {
+    ctx.save();
+    ctx.translate(cx, cy + 5 * s);
+
+    // Grand contact shadow
+    ctx.fillStyle = 'rgba(10, 6, 22, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(2 * s, 5 * s, 38 * s, 16 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing golden-cyan sanctuary rune ring beneath pagoda
+    const pulse = (Math.sin(time * 2.8) + 1) * 0.5;
+    ctx.strokeStyle = locked
+      ? `rgba(255, 198, 92, ${(0.38 + pulse * 0.35).toFixed(2)})`
+      : `rgba(128, 232, 255, ${(0.38 + pulse * 0.32).toFixed(2)})`;
+    ctx.lineWidth = 1.6 * s;
+    ctx.beginPath();
+    ctx.ellipse(0, 2 * s, (35 + pulse * 4) * s, (16 + pulse * 2) * s, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating sacred golden halo ring behind upper pavilion spire
+    ctx.save();
+    ctx.translate(0, -48 * s);
+    ctx.rotate(time * 0.35);
+    const haloGrad = ctx.createRadialGradient(0, 0, 4 * s, 0, 0, 32 * s);
+    haloGrad.addColorStop(0, isSunset ? 'rgba(255, 194, 118, 0.48)' : 'rgba(255, 214, 148, 0.42)');
+    haloGrad.addColorStop(1, 'rgba(255, 194, 118, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 32 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(248, 212, 130, 0.72)';
+    ctx.lineWidth = 1.3 * s;
+    ctx.setLineDash([7 * s, 5 * s]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 24 * s, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Two-tier carved jade-stone dais platform
+    ctx.fillStyle = '#3B344E';
+    ctx.strokeStyle = '#C9A462';
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath();
+    ctx.moveTo(-30 * s, 0);
+    ctx.lineTo(0, 14 * s);
+    ctx.lineTo(30 * s, 0);
+    ctx.lineTo(0, -14 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#534A6B';
+    ctx.strokeStyle = '#1E1528';
+    ctx.lineWidth = 1.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(-25 * s, -3 * s);
+    ctx.lineTo(0, 9 * s);
+    ctx.lineTo(25 * s, -3 * s);
+    ctx.lineTo(0, -15 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ground floor lacquer walls & luminous paper screens
+    ctx.fillStyle = '#FFF0DE';
+    ctx.strokeStyle = '#2B111C';
+    ctx.lineWidth = 1.6 * s;
+    ctx.beginPath();
+    ctx.moveTo(-20 * s, -6 * s);
+    ctx.lineTo(-20 * s, -26 * s);
+    ctx.lineTo(0, -16 * s);
+    ctx.lineTo(0, 4 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#E6CFB8';
+    ctx.beginPath();
+    ctx.moveTo(0, -16 * s);
+    ctx.lineTo(20 * s, -26 * s);
+    ctx.lineTo(20 * s, -6 * s);
+    ctx.lineTo(0, 4 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bold vermilion lacquered pillars with gold bases
+    ctx.fillStyle = '#A82236';
+    ctx.fillRect(-21.5 * s, -27 * s, 3.8 * s, 22 * s);
+    ctx.fillRect(-1.9 * s, -17 * s, 3.8 * s, 22 * s);
+    ctx.fillRect(17.7 * s, -27 * s, 3.8 * s, 22 * s);
+
+    // Radiant cyan-gold portal doorway
+    const doorGrad = ctx.createLinearGradient(-13 * s, -13 * s, -5 * s, 2 * s);
+    if (locked) {
+      doorGrad.addColorStop(0, '#4E2A32');
+      doorGrad.addColorStop(1, '#2D1720');
+    } else {
+      doorGrad.addColorStop(0, '#FFF5C2');
+      doorGrad.addColorStop(1, '#FFAE5C');
+    }
+    ctx.fillStyle = doorGrad;
+    ctx.beginPath();
+    ctx.moveTo(-13.5 * s, -2 * s);
+    ctx.lineTo(-13.5 * s, -14 * s);
+    ctx.lineTo(-4.5 * s, -9.5 * s);
+    ctx.lineTo(-4.5 * s, 2.5 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Luminous right lattice window
+    ctx.fillStyle = '#FFE496';
+    ctx.beginPath();
+    ctx.moveTo(6 * s, -13 * s);
+    ctx.lineTo(15.5 * s, -17.5 * s);
+    ctx.lineTo(15.5 * s, -9 * s);
+    ctx.lineTo(6 * s, -4.5 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (locked) {
+      ctx.save();
+      ctx.translate(-9 * s, -4 * s);
+      ctx.strokeStyle = '#FFD068';
+      ctx.lineWidth = 1.6 * s;
+      ctx.beginPath();
+      ctx.arc(0, -3.5 * s, 3.2 * s, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#F0B642';
+      ctx.beginPath();
+      ctx.roundRect(-4.6 * s, -3.5 * s, 9.2 * s, 7.6 * s, 1.8 * s);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Tier 1 sweeping phoenix-eave roof
+    ctx.fillStyle = '#251B36';
+    ctx.strokeStyle = '#E8C276';
+    ctx.lineWidth = 1.6 * s;
+    ctx.beginPath();
+    ctx.moveTo(-36 * s, -25 * s);
+    ctx.quadraticCurveTo(-22 * s, -27 * s, 0, -40 * s);
+    ctx.quadraticCurveTo(22 * s, -27 * s, 36 * s, -25 * s);
+    ctx.quadraticCurveTo(24 * s, -19 * s, 0, -13 * s);
+    ctx.quadraticCurveTo(-24 * s, -19 * s, -36 * s, -25 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tier 2 vermilion chamber
+    ctx.fillStyle = '#8F1E32';
+    ctx.strokeStyle = '#2E1220';
+    ctx.lineWidth = 1.3 * s;
+    ctx.fillRect(-13 * s, -44 * s, 26 * s, 11 * s);
+    ctx.strokeRect(-13 * s, -44 * s, 26 * s, 11 * s);
+    // Glowing upper windows
+    ctx.fillStyle = '#FFE4A0';
+    ctx.fillRect(-7 * s, -42 * s, 4.5 * s, 6 * s);
+    ctx.fillRect(2.5 * s, -42 * s, 4.5 * s, 6 * s);
+
+    // Tier 2 soaring upturned eave roof
+    ctx.fillStyle = '#1E152E';
+    ctx.strokeStyle = '#F2CE7E';
+    ctx.lineWidth = 1.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(-27 * s, -42 * s);
+    ctx.quadraticCurveTo(-15 * s, -45 * s, 0, -56 * s);
+    ctx.quadraticCurveTo(15 * s, -45 * s, 27 * s, -42 * s);
+    ctx.quadraticCurveTo(14 * s, -36 * s, 0, -34 * s);
+    ctx.quadraticCurveTo(-14 * s, -36 * s, -27 * s, -42 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tier 3 spire crown
+    ctx.fillStyle = '#751829';
+    ctx.fillRect(-6 * s, -59 * s, 12 * s, 8 * s);
+    ctx.fillStyle = '#1A1128';
+    ctx.strokeStyle = '#F7DA8C';
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath();
+    ctx.moveTo(-16 * s, -57 * s);
+    ctx.quadraticCurveTo(-8 * s, -61 * s, 0, -70 * s);
+    ctx.quadraticCurveTo(8 * s, -61 * s, 16 * s, -57 * s);
+    ctx.quadraticCurveTo(0, -52 * s, -16 * s, -57 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Golden finial spire + glowing floating spirit pearl
+    ctx.strokeStyle = '#F5CE78';
+    ctx.lineWidth = 1.8 * s;
+    ctx.beginPath();
+    ctx.moveTo(0, -70 * s);
+    ctx.lineTo(0, -76 * s);
+    ctx.stroke();
+    const pearlY = (-78 + Math.sin(time * 3.4) * 1.8) * s;
+    ctx.fillStyle = '#8CF2FF';
+    ctx.beginPath();
+    ctx.arc(0, pearlY, 3.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(-0.8 * s, pearlY - 0.8 * s, 1.3 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Twin swaying glowing crimson silk lanterns hung from both lower eaves
+    const lSway = Math.sin(time * 2.6) * 1.8 * s;
+    for (const side of [-1, 1]) {
+      const lx = side * 29 * s;
+      ctx.strokeStyle = '#F2CE7E';
+      ctx.lineWidth = 1.0 * s;
+      ctx.beginPath();
+      ctx.moveTo(lx, -23 * s);
+      ctx.lineTo(lx + lSway, -14 * s);
+      ctx.stroke();
+
+      const lg = ctx.createRadialGradient(lx + lSway, -11 * s, 1 * s, lx + lSway, -11 * s, 12 * s);
+      lg.addColorStop(0, 'rgba(255, 118, 96, 0.72)');
+      lg.addColorStop(1, 'rgba(255, 118, 96, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lx + lSway, -11 * s, 12 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FF4A5A';
+      ctx.beginPath();
+      ctx.ellipse(lx + lSway, -11 * s, 3.2 * s, 4.2 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFE4A6';
+      ctx.beginPath();
+      ctx.ellipse(lx + lSway, -11 * s, 1.4 * s, 2.2 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(cx, cy + 4 * s);
 
@@ -176,25 +423,46 @@ export function drawHomeLabel(
   cy: number,
   s: number,
   time: number,
-  locked = false
+  locked = false,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  const isXianxia = uiTheme === 'xianxia';
   const bob = Math.sin(time * 2.8) * 2.5 * s;
   ctx.save();
-  ctx.translate(cx, cy - 60 * s + bob);
+  ctx.translate(cx, cy - (isXianxia ? 84 : 60) * s + bob);
   ctx.font = `700 ${Math.round(11.5 * Math.max(0.9, s))}px "Be Vietnam Pro", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const label = locked ? 'CẦN KHÓA' : 'NHÀ';
   const tw = ctx.measureText(label).width;
-  ctx.fillStyle = locked ? '#FFF7E0' : '#FFF9EC';
-  ctx.strokeStyle = locked ? '#B87A14' : '#B84B3E';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.roundRect(-tw * 0.5 - 7, -10, tw + 14, 20, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = locked ? '#8C5604' : '#993429';
-  ctx.fillText(label, 0, 0.5);
+  if (isXianxia) {
+    const hw = tw * 0.5 + 10;
+    ctx.fillStyle = locked ? 'rgba(42, 24, 18, 0.94)' : 'rgba(20, 12, 34, 0.94)';
+    ctx.strokeStyle = locked ? '#FFCA58' : '#F2CE7E';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 5, -10);
+    ctx.lineTo(hw - 5, -10);
+    ctx.lineTo(hw, 0);
+    ctx.lineTo(hw - 5, 10);
+    ctx.lineTo(-hw + 5, 10);
+    ctx.lineTo(-hw, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = locked ? '#FFE29A' : '#FFF4DC';
+    ctx.fillText(label, 0, 0.5);
+  } else {
+    ctx.fillStyle = locked ? '#FFF7E0' : '#FFF9EC';
+    ctx.strokeStyle = locked ? '#B87A14' : '#B84B3E';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-tw * 0.5 - 7, -10, tw + 14, 20, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = locked ? '#8C5604' : '#993429';
+    ctx.fillText(label, 0, 0.5);
+  }
   ctx.restore();
 }
 
@@ -207,17 +475,31 @@ export function drawSafePoint(
   cx: number,
   cy: number,
   s: number,
-  time: number
+  time: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
   const sp = tile.safePoint;
   if (!sp) return;
+  const isXianxia = uiTheme === 'xianxia';
 
   ctx.save();
   ctx.translate(cx, cy + 1 * s);
 
-  // Mossy stone shrine pad
-  ctx.fillStyle = sp.collected ? '#C6C5B8' : '#E7DEC8';
-  ctx.strokeStyle = sp.collected ? '#86877D' : '#8A7B63';
+  // Stone shrine pad
+  ctx.fillStyle = sp.collected
+    ? isXianxia
+      ? '#625D69'
+      : '#C6C5B8'
+    : isXianxia
+      ? '#DFD3E0'
+      : '#E7DEC8';
+  ctx.strokeStyle = sp.collected
+    ? isXianxia
+      ? '#3F3A47'
+      : '#86877D'
+    : isXianxia
+      ? '#C9A462'
+      : '#8A7B63';
   ctx.lineWidth = 1.6 * s;
   ctx.beginPath();
   ctx.ellipse(0, 1 * s, 19 * s, 9.5 * s, 0, 0, Math.PI * 2);
@@ -225,9 +507,11 @@ export function drawSafePoint(
   ctx.stroke();
 
   if (!sp.collected) {
-    // Warm golden sanctuary pulse ring
+    // Warm sanctuary pulse ring
     const pulse = (Math.sin(time * 3.4 + sp.id) + 1) * 0.5;
-    ctx.strokeStyle = `rgba(247, 196, 68, ${(0.35 + pulse * 0.45).toFixed(2)})`;
+    ctx.strokeStyle = isXianxia
+      ? `rgba(255, 190, 128, ${(0.4 + pulse * 0.45).toFixed(2)})`
+      : `rgba(247, 196, 68, ${(0.35 + pulse * 0.45).toFixed(2)})`;
     ctx.lineWidth = 2.4 * s;
     ctx.beginPath();
     ctx.ellipse(0, 1 * s, (21 + pulse * 5) * s, (10.5 + pulse * 2.5) * s, 0, 0, Math.PI * 2);
@@ -235,7 +519,7 @@ export function drawSafePoint(
 
     // Soft vertical lantern glow halo
     const halo = ctx.createRadialGradient(-10 * s, -22 * s, 2 * s, -10 * s, -22 * s, 26 * s);
-    halo.addColorStop(0, 'rgba(255, 224, 120, 0.58)');
+    halo.addColorStop(0, isXianxia ? 'rgba(255, 178, 138, 0.62)' : 'rgba(255, 224, 120, 0.58)');
     halo.addColorStop(1, 'rgba(255, 224, 120, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
@@ -243,24 +527,68 @@ export function drawSafePoint(
     ctx.fill();
   }
 
-  // Cute wooden lantern post off to the left so the girl stands cleanly beside it
+  // Lantern post off to the left so character stands cleanly beside it
   ctx.translate(-12 * s, 0);
-  ctx.fillStyle = sp.collected ? '#877B6F' : '#8D5F3D';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.5 * s;
-  ctx.fillRect(-2.5 * s, -28 * s, 5 * s, 29 * s);
-  ctx.strokeRect(-2.5 * s, -28 * s, 5 * s, 29 * s);
+  if (!sp.collected && isXianxia) {
+    // Vertical ethereal light pillar rising from active spirit altar!
+    const beamH = 62 * s;
+    const bg = ctx.createLinearGradient(0, 2 * s, 0, -beamH);
+    bg.addColorStop(0, 'rgba(130, 232, 255, 0.28)');
+    bg.addColorStop(0.6, 'rgba(255, 198, 128, 0.14)');
+    bg.addColorStop(1, 'rgba(130, 232, 255, 0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-13 * s, -beamH, 26 * s, beamH);
+  }
 
-  // Small cross arm
-  ctx.fillRect(-2.5 * s, -26 * s, 10 * s, 3.6 * s);
-  ctx.strokeRect(-2.5 * s, -26 * s, 10 * s, 3.6 * s);
+  if (isXianxia) {
+    // Curved vermilion mini-Torii spirit lantern post
+    ctx.fillStyle = sp.collected ? '#4B3C4E' : '#A12236';
+    ctx.strokeStyle = sp.collected ? '#2B1F2E' : '#F2CE7E';
+    ctx.lineWidth = 1.3 * s;
+    ctx.fillRect(-2.6 * s, -32 * s, 5.2 * s, 33 * s);
+    ctx.strokeRect(-2.6 * s, -32 * s, 5.2 * s, 33 * s);
 
-  // Hanging lantern body
-  ctx.fillStyle = sp.collected ? '#BDBCB2' : '#FFE06E';
-  ctx.beginPath();
-  ctx.roundRect(2.5 * s, -22 * s, 9 * s, 10 * s, 3 * s);
-  ctx.fill();
-  ctx.stroke();
+    // Upturned curved roof cap over lantern arm
+    ctx.fillStyle = sp.collected ? '#322938' : '#241836';
+    ctx.beginPath();
+    ctx.moveTo(-8 * s, -31 * s);
+    ctx.quadraticCurveTo(2 * s, -38 * s, 14 * s, -30 * s);
+    ctx.lineTo(12 * s, -27 * s);
+    ctx.lineTo(-6 * s, -28 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing crimson-gold spirit lantern
+    ctx.fillStyle = sp.collected ? '#7C7280' : '#FF485A';
+    ctx.beginPath();
+    ctx.ellipse(6.5 * s, -19.5 * s, 5.4 * s, 6.8 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (!sp.collected) {
+      ctx.fillStyle = '#FFF2BE';
+      ctx.beginPath();
+      ctx.ellipse(6.5 * s, -19.5 * s, 2.5 * s, 3.6 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = sp.collected ? '#877B6F' : '#8D5F3D';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5 * s;
+    ctx.fillRect(-2.5 * s, -28 * s, 5 * s, 29 * s);
+    ctx.strokeRect(-2.5 * s, -28 * s, 5 * s, 29 * s);
+
+    // Small cross arm
+    ctx.fillRect(-2.5 * s, -26 * s, 10 * s, 3.6 * s);
+    ctx.strokeRect(-2.5 * s, -26 * s, 10 * s, 3.6 * s);
+
+    // Hanging lantern body
+    ctx.fillStyle = sp.collected ? '#BDBCB2' : '#FFE06E';
+    ctx.beginPath();
+    ctx.roundRect(2.5 * s, -22 * s, 9 * s, 10 * s, 3 * s);
+    ctx.fill();
+    ctx.stroke();
+  }
 
   ctx.restore();
 }
@@ -271,10 +599,12 @@ export function drawSafePointLabel(
   cx: number,
   cy: number,
   s: number,
-  time: number
+  time: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
   const sp = tile.safePoint;
   if (!sp) return;
+  const isXianxia = uiTheme === 'xianxia';
 
   ctx.save();
   if (!sp.collected) {
@@ -285,19 +615,19 @@ export function drawSafePointLabel(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    ctx.fillStyle = '#FFFDF4';
-    ctx.strokeStyle = '#C98A1A';
+    ctx.fillStyle = isXianxia ? '#1F172B' : '#FFFDF4';
+    ctx.strokeStyle = isXianxia ? '#E3BC70' : '#C98A1A';
     ctx.lineWidth = 2.0;
     ctx.beginPath();
     ctx.roundRect(-16, -11, 32, 22, 7);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#8F5907';
+    ctx.fillStyle = isXianxia ? '#F7DEB0' : '#8F5907';
     ctx.fillText(label, 0, 0.5);
   } else {
     ctx.translate(cx, cy - 34 * s);
-    ctx.strokeStyle = '#5F6E61';
+    ctx.strokeStyle = isXianxia ? '#B4A4BA' : '#5F6E61';
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -505,8 +835,14 @@ export function drawDad(
   dad: DadState,
   scale: number,
   time: number,
-  showAura = true
+  showAura = true,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  if (uiTheme === 'cute') {
+    drawCuteDad(ctx, cx, cy, dad, scale, time, showAura);
+    return;
+  }
+
   const sprite = dadLoader.get('default', 'none');
   const walkSin = dad.walking ? Math.sin(dad.phase) : 0;
   const bob = dad.walking ? -Math.abs(walkSin) * 5.2 : 0;
@@ -563,24 +899,27 @@ export function drawDadLabel(
   cx: number,
   cy: number,
   scale: number,
-  time: number
+  time: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  const isXianxia = uiTheme === 'xianxia';
   const bob = Math.sin(time * 3.4) * 2.5 * scale;
+  const labelOffset = isXianxia ? 188 * scale : 148 * scale;
   ctx.save();
-  ctx.translate(cx, cy - 188 * scale + bob);
+  ctx.translate(cx, cy - labelOffset + bob);
   ctx.font = `700 ${Math.round(12 * Math.max(0.9, scale * 1.6))}px "Be Vietnam Pro", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const label = 'BA';
   const tw = ctx.measureText(label).width;
-  ctx.fillStyle = '#FFFDF5';
-  ctx.strokeStyle = '#4B7D5F';
+  ctx.fillStyle = isXianxia ? '#261829' : '#FFFDF5';
+  ctx.strokeStyle = isXianxia ? '#E3BC70' : '#4B7D5F';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-tw * 0.5 - 8, -10, tw + 16, 20, 6);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#2E593F';
+  ctx.fillStyle = isXianxia ? '#FAF2E6' : '#2E593F';
   ctx.fillText(label, 0, 0.5);
   ctx.restore();
 }
@@ -742,15 +1081,17 @@ export function drawGiftProp(
   ctx.restore();
 }
 
-/** Alert dark-slate patrol wolf pacing its route on the map. */
+/** Alert patrol wolf pacing its route on the map (demon shadow wolf in Xianxia!). */
 export function drawPatrolWolf(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
   facing: 1 | -1,
   scale: number,
-  time: number
+  time: number,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  const isXianxia = uiTheme === 'xianxia';
   const breathe = Math.sin(time * 4.5) * 1.6 * scale;
   ctx.save();
   ctx.translate(cx, cy + 2);
@@ -765,8 +1106,8 @@ export function drawPatrolWolf(
   ctx.translate(0, breathe);
 
   // Tail
-  ctx.fillStyle = '#4D5361';
-  ctx.strokeStyle = '#1E2028';
+  ctx.fillStyle = isXianxia ? '#261C38' : '#4D5361';
+  ctx.strokeStyle = isXianxia ? '#C94D68' : '#1E2028';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(-16, -24);
@@ -777,7 +1118,7 @@ export function drawPatrolWolf(
   ctx.stroke();
 
   // Legs
-  ctx.fillStyle = '#3E4350';
+  ctx.fillStyle = isXianxia ? '#1E152E' : '#3E4350';
   for (const lx of [-13, -4, 6, 13]) {
     ctx.beginPath();
     ctx.roundRect(lx - 3.5, -18, 7, 18, 3);
@@ -786,21 +1127,36 @@ export function drawPatrolWolf(
   }
 
   // Body
-  ctx.fillStyle = '#5D6475';
+  ctx.fillStyle = isXianxia ? '#2D2044' : '#5D6475';
   ctx.beginPath();
   ctx.ellipse(0, -24, 21, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
+  // Ethereal flame mane wisps in Xianxia!
+  if (isXianxia) {
+    ctx.fillStyle = 'rgba(255, 86, 118, 0.55)';
+    for (let i = 0; i < 3; i++) {
+      const fx = -8 + i * 8;
+      const fy = -34 + Math.sin(time * 6 + i) * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(fx, -29);
+      ctx.lineTo(fx - 7, fy - 12);
+      ctx.lineTo(fx + 5, -31);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   // Head
-  ctx.fillStyle = '#6A7182';
+  ctx.fillStyle = isXianxia ? '#362752' : '#6A7182';
   ctx.beginPath();
   ctx.ellipse(17, -36, 13, 11, 0.1, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   // Ears
-  ctx.fillStyle = '#4E5463';
+  ctx.fillStyle = isXianxia ? '#231836' : '#4E5463';
   ctx.beginPath();
   ctx.moveTo(10, -44);
   ctx.lineTo(7, -56);
@@ -817,7 +1173,7 @@ export function drawPatrolWolf(
   ctx.stroke();
 
   // Snout
-  ctx.fillStyle = '#525866';
+  ctx.fillStyle = isXianxia ? '#291D3E' : '#525866';
   ctx.beginPath();
   ctx.moveTo(24, -38);
   ctx.lineTo(39, -34);
@@ -833,12 +1189,20 @@ export function drawPatrolWolf(
   ctx.arc(38.5, -34, 2.8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Sharp glowing amber eye
-  ctx.fillStyle = '#FFCE45';
+  // Sharp glowing amber/crimson anime eye with glint streak
+  if (isXianxia) {
+    ctx.strokeStyle = 'rgba(255, 86, 108, 0.72)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(21, -38);
+    ctx.lineTo(6, -42);
+    ctx.stroke();
+  }
+  ctx.fillStyle = isXianxia ? '#FF5E78' : '#FFCE45';
   ctx.beginPath();
   ctx.ellipse(21, -38, 3.8, 2.6, -0.25, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#1E2028';
+  ctx.fillStyle = isXianxia ? '#FFF2C8' : '#1E2028';
   ctx.fillRect(20.6, -40, 1.3, 4);
 
   ctx.restore();
@@ -875,8 +1239,10 @@ export function drawHunterWolf(
   time: number,
   confused: boolean,
   paused: boolean,
-  chasingMeat: boolean
+  chasingMeat: boolean,
+  uiTheme: UiTheme = 'xianxia'
 ): void {
+  const isXianxia = uiTheme === 'xianxia';
   const breathe = paused ? Math.sin(time * 2.2) * 0.8 * scale : Math.sin(time * 7.2) * 1.9 * scale;
   ctx.save();
   ctx.translate(cx, cy + 2);
@@ -886,15 +1252,15 @@ export function drawHunterWolf(
     const pulse = (Math.sin(time * 5.2) + 1) * 0.5;
     ctx.strokeStyle = chasingMeat
       ? `rgba(218, 128, 36, ${(0.45 + pulse * 0.25).toFixed(2)})`
-      : `rgba(202, 54, 48, ${(0.4 + pulse * 0.3).toFixed(2)})`;
-    ctx.lineWidth = 2.0 * scale;
+      : `rgba(${isXianxia ? '255, 68, 92' : '202, 54, 48'}, ${(0.5 + pulse * 0.35).toFixed(2)})`;
+    ctx.lineWidth = (isXianxia ? 2.4 : 2.0) * scale;
     ctx.beginPath();
     ctx.ellipse(0, 3 * scale, (26 + pulse * 3) * scale, (11.5 + pulse * 1.2) * scale, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   // Ground shadow
-  ctx.fillStyle = 'rgba(28, 22, 32, 0.36)';
+  ctx.fillStyle = 'rgba(20, 12, 26, 0.4)';
   ctx.beginPath();
   ctx.ellipse(0, 3 * scale, 22 * scale, 9 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -904,8 +1270,8 @@ export function drawHunterWolf(
   ctx.translate(0, breathe);
 
   // Tail
-  ctx.fillStyle = '#3B3F4C';
-  ctx.strokeStyle = '#1C1D24';
+  ctx.fillStyle = isXianxia ? '#1E142C' : '#3B3F4C';
+  ctx.strokeStyle = isXianxia ? '#FF4B68' : '#1C1D24';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(-16, -24);
@@ -916,7 +1282,7 @@ export function drawHunterWolf(
   ctx.stroke();
 
   // Legs
-  ctx.fillStyle = '#333642';
+  ctx.fillStyle = isXianxia ? '#180E24' : '#333642';
   for (const lx of [-13, -4, 6, 13]) {
     ctx.beginPath();
     ctx.roundRect(lx - 3.5, -18, 7, 18, 3);
@@ -924,15 +1290,30 @@ export function drawHunterWolf(
     ctx.stroke();
   }
 
-  // Body (darker slate fur than patrol wolf)
-  ctx.fillStyle = '#4B5060';
+  // Body (obsidian demon fur in Xianxia!)
+  ctx.fillStyle = isXianxia ? '#261838' : '#4B5060';
   ctx.beginPath();
   ctx.ellipse(0, -24, 21.5, 12.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
+  // Blazing crimson spirit aura mane along back in Xianxia!
+  if (isXianxia && !paused) {
+    ctx.fillStyle = chasingMeat ? 'rgba(255, 180, 72, 0.7)' : 'rgba(255, 62, 86, 0.72)';
+    for (let i = 0; i < 4; i++) {
+      const fx = -12 + i * 7.5;
+      const fy = -34 + Math.sin(time * 9 + i * 1.4) * 3.2;
+      ctx.beginPath();
+      ctx.moveTo(fx, -28);
+      ctx.lineTo(fx - 8, fy - 14);
+      ctx.lineTo(fx + 5, -31);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   // Reddish hunter collar band
-  ctx.strokeStyle = chasingMeat ? '#E89B2D' : '#CC453C';
+  ctx.strokeStyle = chasingMeat ? '#E89B2D' : isXianxia ? '#FF465E' : '#CC453C';
   ctx.lineWidth = 4.5;
   ctx.beginPath();
   ctx.moveTo(8, -34);
@@ -940,8 +1321,8 @@ export function drawHunterWolf(
   ctx.stroke();
 
   // Head
-  ctx.fillStyle = '#555B6D';
-  ctx.strokeStyle = '#1C1D24';
+  ctx.fillStyle = isXianxia ? '#2F1F44' : '#555B6D';
+  ctx.strokeStyle = isXianxia ? '#F24E6C' : '#1C1D24';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.ellipse(17, -36, 13.5, 11.2, 0.1, 0, Math.PI * 2);
@@ -949,7 +1330,7 @@ export function drawHunterWolf(
   ctx.stroke();
 
   // Ears
-  ctx.fillStyle = '#3B3F4C';
+  ctx.fillStyle = isXianxia ? '#1E142C' : '#3B3F4C';
   ctx.beginPath();
   ctx.moveTo(10, -44);
   ctx.lineTo(6, -58);
@@ -966,7 +1347,7 @@ export function drawHunterWolf(
   ctx.stroke();
 
   // Snout
-  ctx.fillStyle = '#464C5B';
+  ctx.fillStyle = isXianxia ? '#241836' : '#464C5B';
   ctx.beginPath();
   ctx.moveTo(24, -38);
   ctx.lineTo(40, -34);
@@ -982,7 +1363,7 @@ export function drawHunterWolf(
   ctx.arc(39.5, -34, 2.9, 0, Math.PI * 2);
   ctx.fill();
 
-  // Sharp eye (turns dreamy/calm when paused, bright amber when hunting)
+  // Sharp eye (dramatic anime trailing eye streak when hunting!)
   if (paused) {
     ctx.strokeStyle = '#C9D8EE';
     ctx.lineWidth = 2.2;
@@ -991,11 +1372,19 @@ export function drawHunterWolf(
     ctx.quadraticCurveTo(22, -35, 25, -38);
     ctx.stroke();
   } else {
-    ctx.fillStyle = confused ? '#FFE478' : chasingMeat ? '#FFB84D' : '#FF5A4E';
+    if (isXianxia) {
+      ctx.strokeStyle = confused ? 'rgba(255, 228, 120, 0.7)' : 'rgba(255, 72, 92, 0.85)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(21, -38);
+      ctx.lineTo(2, -43 - Math.sin(time * 10) * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = confused ? '#FFE478' : chasingMeat ? '#FFB84D' : '#FF4E62';
     ctx.beginPath();
     ctx.ellipse(21, -38, 4.0, 2.7, -0.22, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#1A1B22';
+    ctx.fillStyle = isXianxia ? '#FFF2D0' : '#1A1B22';
     ctx.fillRect(20.6, -40.2, 1.4, 4.4);
   }
 

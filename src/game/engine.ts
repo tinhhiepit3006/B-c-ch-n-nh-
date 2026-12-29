@@ -33,6 +33,7 @@ import {
   type QuickItemsInventory,
   type TileMapData,
   type TimeOfDay,
+  type UiTheme,
   type WinReason,
   type WolfState,
 } from './types';
@@ -54,6 +55,7 @@ export interface EngineOptions {
   paletteId?: string;
   hairStyle?: HairStyle;
   timeOfDay?: TimeOfDay;
+  uiTheme?: UiTheme;
   soundEnabled?: boolean;
   bonusItems?: AccountItemsBag;
   onConsumeBonusItem?: (item: keyof AccountItemsBag, remainingBonus: AccountItemsBag) => void;
@@ -155,6 +157,7 @@ export class HomeQuestEngine {
   private paletteId = OUTFIT_PALETTES[0].id;
   private hairStyle: HairStyle = 'pigtails';
   private timeOfDay: TimeOfDay = 'day';
+  private uiTheme: UiTheme = 'xianxia';
   private heldKey: string | null = null;
 
   private lastSnapshotKey = '';
@@ -193,6 +196,9 @@ export class HomeQuestEngine {
     }
     if (options?.timeOfDay) {
       this.timeOfDay = options.timeOfDay;
+    }
+    if (options?.uiTheme === 'cute' || options?.uiTheme === 'xianxia') {
+      this.uiTheme = options.uiTheme;
     }
     if (typeof options?.soundEnabled === 'boolean') {
       this.sound.setEnabled(options.soundEnabled);
@@ -872,6 +878,11 @@ export class HomeQuestEngine {
 
   public setTimeOfDay(timeOfDay: TimeOfDay): void {
     this.timeOfDay = timeOfDay;
+    this.emitSnapshot(true);
+  }
+
+  public setUiTheme(uiTheme: UiTheme): void {
+    this.uiTheme = uiTheme;
     this.emitSnapshot(true);
   }
 
@@ -1948,7 +1959,8 @@ export class HomeQuestEngine {
             meatBait: this.meatBait,
             disguisePos: this.disguisePos,
           }
-        : undefined
+        : undefined,
+      this.uiTheme
     );
   }
 
@@ -1989,7 +2001,7 @@ export class HomeQuestEngine {
         ? Math.min(1, Math.max(0, this.hunterTickTimer / interval))
         : 0;
 
-    const key = `${this.mode}|${this.itemsLocked}|${this.phase}|${this.winReason}|${this.lossReason}|${this.level}|${this.stepsRemaining}|${this.stepsTaken}|${this.starsEarned}|${collectedCount}|${this.keyCollected}|${this.giftsCollected}|${inStealth}|${totalItems.shoes},${totalItems.dad},${totalItems.rewind}|${quickItemsView.disguise},${quickItemsView.meat}|${disguisedHere}|${this.meatBait.active}|${this.hunterWolves.length}|${this.hunterPaused}|${this.hunterConfused}|${this.dad.active}|${canRewind}|${this.char.moving}|${this.sound.isEnabled()}|${this.paletteId}|${this.hairStyle}|${this.timeOfDay}|${ht ? `${ht.gx},${ht.gy},${ht.bridgeBroken},${this.previewCost},${this.previewEndSteps}` : ''}`;
+    const key = `${this.mode}|${this.itemsLocked}|${this.phase}|${this.winReason}|${this.lossReason}|${this.level}|${this.stepsRemaining}|${this.stepsTaken}|${this.starsEarned}|${collectedCount}|${this.keyCollected}|${this.giftsCollected}|${inStealth}|${totalItems.shoes},${totalItems.dad},${totalItems.rewind}|${quickItemsView.disguise},${quickItemsView.meat}|${disguisedHere}|${this.meatBait.active}|${this.hunterWolves.length}|${this.hunterPaused}|${this.hunterConfused}|${this.dad.active}|${canRewind}|${this.char.moving}|${this.sound.isEnabled()}|${this.paletteId}|${this.hairStyle}|${this.timeOfDay}|${this.uiTheme}|${ht ? `${ht.gx},${ht.gy},${ht.bridgeBroken},${this.previewCost},${this.previewEndSteps}` : ''}`;
     if (!force && key === this.lastSnapshotKey) return;
     this.lastSnapshotKey = key;
 
@@ -2023,6 +2035,7 @@ export class HomeQuestEngine {
       paletteId: this.paletteId,
       hairStyle: this.hairStyle,
       timeOfDay: this.timeOfDay,
+      uiTheme: this.uiTheme,
       items: totalItems,
       quickItems: quickItemsView,
       disguiseActive: disguisedHere,

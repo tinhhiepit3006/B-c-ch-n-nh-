@@ -61,6 +61,7 @@ import {
   type HairStyle,
   type TileTerrain,
   type TimeOfDay,
+  type UiTheme,
 } from './game/types';
 
 type ScreenMode = 'menu' | 'normal' | 'quick';
@@ -72,6 +73,7 @@ interface StoredPrefs {
   paletteId: string;
   hairStyle: HairStyle;
   timeOfDay: TimeOfDay;
+  uiTheme: UiTheme;
   soundEnabled: boolean;
 }
 
@@ -84,6 +86,7 @@ const DEFAULT_PREFS: StoredPrefs = {
   paletteId: OUTFIT_PALETTES[0].id,
   hairStyle: 'pigtails',
   timeOfDay: 'day',
+  uiTheme: 'xianxia',
   soundEnabled: true,
 };
 
@@ -123,8 +126,19 @@ function loadPrefs(): StoredPrefs {
       parsed.hairStyle === 'bob' || parsed.hairStyle === 'pigtails' ? parsed.hairStyle : 'pigtails';
     const timeOfDay: TimeOfDay =
       parsed.timeOfDay === 'sunset' || parsed.timeOfDay === 'day' ? parsed.timeOfDay : 'day';
+    const uiTheme: UiTheme =
+      parsed.uiTheme === 'cute' || parsed.uiTheme === 'xianxia' ? parsed.uiTheme : 'xianxia';
     const soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
-    return { savedLevel, quickBestLevel, guestMapStars, paletteId, hairStyle, timeOfDay, soundEnabled };
+    return {
+      savedLevel,
+      quickBestLevel,
+      guestMapStars,
+      paletteId,
+      hairStyle,
+      timeOfDay,
+      uiTheme,
+      soundEnabled,
+    };
   } catch {
     return DEFAULT_PREFS;
   }
@@ -177,6 +191,7 @@ const INITIAL_SNAPSHOT: GameSnapshot = {
   paletteId: OUTFIT_PALETTES[0].id,
   hairStyle: 'pigtails',
   timeOfDay: 'day',
+  uiTheme: 'xianxia',
   items: { shoes: 0, dad: 0, rewind: 0 },
   quickItems: { disguise: 0, meat: 0 },
   disguiseActive: false,
@@ -361,6 +376,7 @@ export default function App() {
           paletteId: progress.paletteId,
           hairStyle: progress.hairStyle,
           timeOfDay: progress.timeOfDay,
+          uiTheme: prefsRef.current.uiTheme,
           soundEnabled: progress.soundEnabled,
         };
         savePrefs(syncedPrefs);
@@ -591,6 +607,7 @@ export default function App() {
             prev.paletteId === nextSnapshot.paletteId &&
             prev.hairStyle === nextSnapshot.hairStyle &&
             prev.timeOfDay === nextSnapshot.timeOfDay &&
+            prev.uiTheme === nextSnapshot.uiTheme &&
             prev.soundEnabled === nextSnapshot.soundEnabled
           ) {
             return prev;
@@ -602,6 +619,7 @@ export default function App() {
             paletteId: nextSnapshot.paletteId,
             hairStyle: nextSnapshot.hairStyle,
             timeOfDay: nextSnapshot.timeOfDay,
+            uiTheme: nextSnapshot.uiTheme,
             soundEnabled: nextSnapshot.soundEnabled,
           };
           savePrefs(updated);
@@ -631,6 +649,7 @@ export default function App() {
         paletteId: currentPrefs.paletteId,
         hairStyle: currentPrefs.hairStyle,
         timeOfDay: currentPrefs.timeOfDay,
+        uiTheme: currentPrefs.uiTheme,
         soundEnabled: currentPrefs.soundEnabled,
         bonusItems: bonusItemsRef.current,
         onConsumeBonusItem: (_item, remainingBonus) => {
@@ -703,6 +722,7 @@ export default function App() {
         paletteId={prefs.paletteId}
         hairStyle={prefs.hairStyle}
         timeOfDay={prefs.timeOfDay}
+        uiTheme={prefs.uiTheme}
         soundEnabled={prefs.soundEnabled}
         user={user}
         authLoading={authLoading}
@@ -725,12 +745,17 @@ export default function App() {
         onChangePalette={(paletteId) => updatePrefs({ paletteId })}
         onChangeHairStyle={(hairStyle) => updatePrefs({ hairStyle })}
         onChangeTimeOfDay={(timeOfDay) => updatePrefs({ timeOfDay })}
+        onChangeUiTheme={(uiTheme) => updatePrefs({ uiTheme })}
         onToggleSound={() => updatePrefs({ soundEnabled: !prefsRef.current.soundEnabled })}
       />
     );
   }
 
   const isSunset = snapshot.timeOfDay === 'sunset';
+  const isXianxia = snapshot.uiTheme === 'xianxia';
+  const hudBtnClass = isXianxia
+    ? 'border-[#C9A462]/45 bg-[#1D162B]/92 text-[#FAF2E6] hover:bg-[#2A203E] focus-visible:outline-[#E3BC70]'
+    : 'border-black/10 bg-[#FFFCF5]/95 text-[#24322A] hover:bg-white focus-visible:outline-[#D94B5B]';
   const lowSteps = snapshot.stepsRemaining <= 2 && snapshot.phase === 'playing';
   const criticalSteps = snapshot.stepsRemaining === 1 && snapshot.phase === 'playing';
 
@@ -869,14 +894,18 @@ export default function App() {
         <div className="min-w-0">
           <h1
             className={`font-display text-lg font-bold tracking-tight tabular-nums sm:text-2xl ${
-              isSunset ? 'text-[#FFF6E9] drop-shadow-[0_1px_4px_rgba(40,26,34,0.45)]' : 'text-[#223228]'
+              isXianxia || isSunset
+                ? 'text-[#FFF6E9] drop-shadow-[0_1px_4px_rgba(20,12,28,0.65)]'
+                : 'text-[#223228]'
             }`}
           >
             {isQuick ? `Sói bao vây · Map ${snapshot.level}` : `Map ${snapshot.level}`}
           </h1>
           <p
             className={`mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium sm:text-[13px] ${
-              isSunset ? 'text-[#FDEBD2]/90 drop-shadow-[0_1px_3px_rgba(40,26,34,0.45)]' : 'text-[#314A3B]/85'
+              isXianxia || isSunset
+                ? 'text-[#F6DFCF]/92 drop-shadow-[0_1px_3px_rgba(20,12,28,0.65)]'
+                : 'text-[#314A3B]/85'
             }`}
           >
             <span>{snapshot.difficulty}</span>
@@ -914,8 +943,10 @@ export default function App() {
               criticalSteps
                 ? 'border-[#C9443A]/45 bg-[#FFF1EE]/96 text-[#9E261E]'
                 : lowSteps
-                ? 'border-[#D18B1A]/40 bg-[#FFF8E6]/96 text-[#8C5604]'
-                : 'border-black/10 bg-[#FFFCF5]/95 text-[#223228]'
+                  ? 'border-[#D18B1A]/40 bg-[#FFF8E6]/96 text-[#8C5604]'
+                  : isXianxia
+                    ? 'border-[#C9A462]/45 bg-[#1D162B]/92 text-[#FAF2E6]'
+                    : 'border-black/10 bg-[#FFFCF5]/95 text-[#223228]'
             }`}
           >
             <Footprints className="h-4 w-4 shrink-0" />
@@ -982,7 +1013,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleReturnHome}
-            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/10 bg-[#FFFCF5]/95 px-3 text-xs font-semibold text-[#24322A] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B5B] sm:text-[13px]"
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px] ${hudBtnClass}`}
             title="Quay về menu nhà chính"
           >
             <Home className="h-3.5 w-3.5" />
@@ -992,7 +1023,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => engineRef.current?.retryMap()}
-            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/10 bg-[#FFFCF5]/95 px-3 text-xs font-semibold text-[#24322A] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B5B] sm:text-[13px]"
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px] ${hudBtnClass}`}
             title="Chơi lại màn này (R)"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -1002,7 +1033,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => engineRef.current?.newMap()}
-            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/10 bg-[#FFFCF5]/95 px-3 text-xs font-semibold text-[#24322A] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B5B] sm:text-[13px]"
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px] ${hudBtnClass}`}
             title="Đổi bản đồ khác cùng độ khó"
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -1012,23 +1043,25 @@ export default function App() {
           <button
             type="button"
             onClick={() => engineRef.current?.toggleSound()}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-black/10 bg-[#FFFCF5]/95 text-[#24322A] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B5B]"
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 ${hudBtnClass}`}
             aria-label={snapshot.soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {snapshot.soundEnabled ? (
-              <Volume2 className="h-4 w-4 text-[#2F6A4A]" />
+              <Volume2 className={`h-4 w-4 ${isXianxia ? 'text-[#E3BC70]' : 'text-[#2F6A4A]'}`} />
             ) : (
-              <VolumeX className="h-4 w-4 text-[#5A655E]" />
+              <VolumeX className={`h-4 w-4 ${isXianxia ? 'text-[#A697AB]' : 'text-[#5A655E]'}`} />
             )}
           </button>
 
           <button
             type="button"
             onClick={() => setPanelOpen((prev) => !prev)}
-            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94B5B] sm:text-[13px] ${
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[13px] ${
               panelOpen
-                ? 'border-[#24322A] bg-[#24322A] text-[#FFFDF8]'
-                : 'border-black/10 bg-[#FFFCF5]/95 text-[#24322A] hover:bg-white'
+                ? isXianxia
+                  ? 'border-[#E3BC70] bg-[#B62E3A] text-[#FAF2E6]'
+                  : 'border-[#24322A] bg-[#24322A] text-[#FFFDF8]'
+                : hudBtnClass
             }`}
             aria-expanded={panelOpen}
           >
@@ -1041,9 +1074,11 @@ export default function App() {
       {/* Collapsible customization drawer */}
       {panelOpen && (
         <CustomizationDrawer
+          uiTheme={snapshot.uiTheme}
           paletteId={snapshot.paletteId}
           hairStyle={snapshot.hairStyle}
           timeOfDay={snapshot.timeOfDay}
+          onChangeUiTheme={(uiTheme) => engineRef.current?.setUiTheme(uiTheme)}
           onChangePalette={(paletteId) => engineRef.current?.setPalette(paletteId)}
           onChangeHairStyle={(style) => engineRef.current?.setHairStyle(style)}
           onChangeTimeOfDay={(timeOfDay) => engineRef.current?.setTimeOfDay(timeOfDay)}
@@ -1061,13 +1096,21 @@ export default function App() {
       <footer className="pointer-events-none fixed inset-x-0 bottom-3.5 z-20 flex flex-col items-center gap-2 px-3 sm:bottom-5">
         <p
           className={`hidden text-xs font-medium tabular-nums md:block ${
-            isSunset ? 'text-[#FFF2DE]/95 drop-shadow-[0_1px_2px_rgba(32,20,30,0.6)]' : 'text-[#243429]/90'
+            isXianxia || isSunset
+              ? 'text-[#FFF2DE]/95 drop-shadow-[0_1px_2px_rgba(20,12,28,0.75)]'
+              : 'text-[#243429]/90'
           }`}
         >
           {isGuest ? 'Đăng nhập Google để mở khóa vật phẩm hỗ trợ & nhận 5 mỗi loại' : renderStatusLine()}
         </p>
 
-        <div className="pointer-events-auto flex max-w-full flex-wrap items-stretch justify-center gap-1 rounded-2xl border border-black/10 bg-[#FFFCF5]/96 p-1.5 shadow-lg sm:flex-nowrap sm:gap-2 sm:p-2">
+        <div
+          className={`pointer-events-auto flex max-w-full flex-wrap items-stretch justify-center gap-1 rounded-2xl border p-1.5 shadow-lg sm:flex-nowrap sm:gap-2 sm:p-2 ${
+            isXianxia
+              ? 'border-[#C9A462]/45 bg-[#1D162B]/94'
+              : 'border-black/10 bg-[#FFFCF5]/96'
+          }`}
+        >
           {/* Item 1: Đôi giày (+2 bước) */}
           <button
             type="button"

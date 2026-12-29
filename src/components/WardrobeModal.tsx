@@ -6,9 +6,11 @@ import {
   type CharacterPhysics,
   type HairStyle,
   type TimeOfDay,
+  type UiTheme,
 } from '../game/types';
 
 interface WardrobeModalProps {
+  uiTheme?: UiTheme;
   paletteId: string;
   hairStyle: HairStyle;
   timeOfDay: TimeOfDay;
@@ -19,6 +21,7 @@ interface WardrobeModalProps {
 }
 
 export function WardrobeModal({
+  uiTheme = 'xianxia',
   paletteId,
   hairStyle,
   timeOfDay,
@@ -29,9 +32,10 @@ export function WardrobeModal({
 }: WardrobeModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [previewWalk, setPreviewWalk] = useState(false);
+  const isXianxia = uiTheme === 'xianxia';
 
-  const liveRef = useRef({ paletteId, hairStyle, timeOfDay, previewWalk });
-  liveRef.current = { paletteId, hairStyle, timeOfDay, previewWalk };
+  const liveRef = useRef({ paletteId, hairStyle, timeOfDay, previewWalk, uiTheme });
+  liveRef.current = { paletteId, hairStyle, timeOfDay, previewWalk, uiTheme };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,30 +55,36 @@ export function WardrobeModal({
 
     const loop = (now: number) => {
       const t = (now - start) / 1000;
-      const { paletteId: pid, hairStyle: hs, timeOfDay: tod, previewWalk: walking } =
+      const { paletteId: pid, hairStyle: hs, timeOfDay: tod, previewWalk: walking, uiTheme: theme } =
         liveRef.current;
       const palette = OUTFIT_PALETTES.find((p) => p.id === pid) ?? OUTFIT_PALETTES[0];
       const isSunset = tod === 'sunset';
+      const xianxia = theme === 'xianxia';
 
       ctx.clearRect(0, 0, width, height);
 
-      // Warm mirror alcove backdrop
+      // Mirror alcove backdrop
       const bg = ctx.createLinearGradient(0, 0, 0, height);
-      bg.addColorStop(0, isSunset ? '#4D3849' : '#F4E4CB');
-      bg.addColorStop(1, isSunset ? '#6E4C47' : '#DFC39B');
+      if (xianxia) {
+        bg.addColorStop(0, isSunset ? '#151226' : '#3C2B45');
+        bg.addColorStop(1, isSunset ? '#392344' : '#6A4455');
+      } else {
+        bg.addColorStop(0, isSunset ? '#4D3849' : '#F4E4CB');
+        bg.addColorStop(1, isSunset ? '#6E4C47' : '#DFC39B');
+      }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
-      // Cozy vertical wooden dressing mirror frame
-      ctx.fillStyle = isSunset ? '#6A4E5D' : '#FBF6EE';
-      ctx.strokeStyle = '#6E4529';
-      ctx.lineWidth = 8;
+      // Mirror frame (ornate lacquer gold moon-mirror for xianxia, warm wood for cute)
+      ctx.fillStyle = xianxia ? (isSunset ? '#251B38' : '#4E3148') : isSunset ? '#6A4E5D' : '#FBF6EE';
+      ctx.strokeStyle = xianxia ? '#C9A462' : '#6E4529';
+      ctx.lineWidth = xianxia ? 6 : 8;
       ctx.beginPath();
       ctx.roundRect(38, 22, width - 76, height - 56, [92, 92, 16, 16]);
       ctx.fill();
       ctx.stroke();
 
-      ctx.strokeStyle = '#3B251B';
+      ctx.strokeStyle = xianxia ? '#3B1921' : '#3B251B';
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
@@ -83,7 +93,11 @@ export function WardrobeModal({
       ctx.beginPath();
       ctx.roundRect(42, 26, width - 84, height - 64, [88, 88, 12, 12]);
       ctx.clip();
-      ctx.fillStyle = isSunset ? 'rgba(255, 212, 160, 0.14)' : 'rgba(255, 255, 255, 0.45)';
+      ctx.fillStyle = xianxia
+        ? 'rgba(255, 220, 232, 0.12)'
+        : isSunset
+          ? 'rgba(255, 212, 160, 0.14)'
+          : 'rgba(255, 255, 255, 0.45)';
       ctx.beginPath();
       ctx.moveTo(64, 18);
       ctx.lineTo(106, 18);
@@ -92,24 +106,24 @@ export function WardrobeModal({
       ctx.closePath();
       ctx.fill();
 
-      // Little woven mat inside mirror
-      ctx.fillStyle = isSunset ? '#9A4D46' : '#C85E54';
+      // Woven mat inside mirror
+      ctx.fillStyle = xianxia ? '#7A2633' : isSunset ? '#9A4D46' : '#C85E54';
       ctx.beginPath();
       ctx.ellipse(width * 0.5, 224, 68, 16, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = isSunset ? '#E5C69A' : '#F4DFBD';
+      ctx.fillStyle = xianxia ? '#D9B36C' : isSunset ? '#E5C69A' : '#F4DFBD';
       ctx.beginPath();
       ctx.ellipse(width * 0.5, 224, 46, 10, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Wooden stand floor strip
-      ctx.fillStyle = '#9C6B43';
+      // Stand floor strip
+      ctx.fillStyle = xianxia ? '#24141D' : '#9C6B43';
       ctx.fillRect(0, height - 34, width, 34);
-      ctx.fillStyle = '#3B251B';
+      ctx.fillStyle = xianxia ? '#C9A462' : '#3B251B';
       ctx.fillRect(0, height - 35, width, 2);
 
-      // Actual live Chibi character renderer
+      // Actual live character renderer
       const blinkCycle = t % 3.5;
       const girl: CharacterPhysics = {
         gx: 0,
@@ -126,7 +140,7 @@ export function WardrobeModal({
         hopZ: walking ? Math.abs(Math.sin(t * 7.2)) * 4.5 : 0,
         scared: false,
       };
-      drawCharacter(ctx, width * 0.5, 224, girl, palette, hs, 1.4, t);
+      drawCharacter(ctx, width * 0.5, 224, girl, palette, hs, xianxia ? 1.4 : 1.55, t, theme);
 
       rafId = requestAnimationFrame(loop);
     };
@@ -139,11 +153,17 @@ export function WardrobeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1B14]/45 px-4 py-6 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 py-6 backdrop-blur-[2px] ${
+        isXianxia ? 'bg-[#0F0B19]/65' : 'bg-[#2B1B14]/45'
+      }`}
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-[660px] overflow-y-auto rounded-2xl border-2 border-[#3B251B] bg-[#FFFCF5] p-5 text-[#3B251B] shadow-[0_12px_36px_rgba(43,27,20,0.34)] sm:p-6"
+        className={`max-h-[92vh] w-full max-w-[660px] overflow-y-auto rounded-2xl border-2 p-5 sm:p-6 ${
+          isXianxia
+            ? 'border-[#C9A462]/65 bg-[#1D162B] text-[#FAF2E6] shadow-[0_18px_48px_rgba(6,4,14,0.65)]'
+            : 'border-[#3B251B] bg-[#FFFCF5] text-[#3B251B] shadow-[0_12px_36px_rgba(43,27,20,0.34)]'
+        }`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -154,14 +174,20 @@ export function WardrobeModal({
             <h2 id="wardrobe-modal-title" className="font-display text-2xl font-bold tracking-tight">
               Phòng thay đồ
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-[#7B604C]">
-              Chọn trang phục, kiểu tóc và ánh sáng cửa sổ cho bé gái
+            <p className={`mt-0.5 text-xs font-medium ${isXianxia ? 'text-[#C9B7C9]' : 'text-[#7B604C]'}`}>
+              {isXianxia
+                ? 'Chọn sắc áo, dáng hiển thị và ánh sáng nguyệt môn'
+                : 'Chọn trang phục, kiểu tóc và ánh sáng cửa sổ cho bé gái'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#3B251B]/15 bg-black/[0.04] text-[#3B251B] transition hover:bg-black/[0.08]"
+            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition ${
+              isXianxia
+                ? 'border-[#C9A462]/30 bg-white/5 text-[#FAF2E6] hover:bg-white/12'
+                : 'border-[#3B251B]/15 bg-black/[0.04] text-[#3B251B] hover:bg-black/[0.08]'
+            }`}
             aria-label="Đóng phòng thay đồ"
           >
             <X className="h-4 w-4" />
@@ -173,16 +199,22 @@ export function WardrobeModal({
           <div className="flex flex-col items-center gap-2.5">
             <canvas
               ref={canvasRef}
-              className="h-[280px] w-[260px] overflow-hidden rounded-xl border-2 border-[#3B251B] shadow-inner"
-              aria-label="Gương xem trước trang phục bé gái"
+              className={`h-[280px] w-[260px] overflow-hidden rounded-xl border-2 shadow-inner ${
+                isXianxia ? 'border-[#C9A462]/65' : 'border-[#3B251B]'
+              }`}
+              aria-label="Gương xem trước trang phục"
             />
             <button
               type="button"
               onClick={() => setPreviewWalk((prev) => !prev)}
               className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
                 previewWalk
-                  ? 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
-                  : 'border-[#3B251B]/20 bg-[#F8EFE0] text-[#3B251B] hover:bg-[#EFE2CE]'
+                  ? isXianxia
+                    ? 'border-[#E3BC70] bg-[#B62E3A] text-[#FAF2E6]'
+                    : 'border-[#3B251B] bg-[#3B251B] text-[#FFFDF8]'
+                  : isXianxia
+                    ? 'border-[#C9A462]/35 bg-white/5 text-[#FAF2E6] hover:bg-white/12'
+                    : 'border-[#3B251B]/20 bg-[#F8EFE0] text-[#3B251B] hover:bg-[#EFE2CE]'
               }`}
             >
               {previewWalk ? (
@@ -203,8 +235,12 @@ export function WardrobeModal({
           <div className="space-y-4">
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-bold text-[#6A4A35]">Màu áo choàng &amp; váy</p>
-                <span className="text-xs font-semibold text-[#3B251B]">{currentPalette.label}</span>
+                <p className={`text-xs font-bold ${isXianxia ? 'text-[#E8CFA0]' : 'text-[#6A4A35]'}`}>
+                  Màu áo choàng &amp; váy
+                </p>
+                <span className={`text-xs font-semibold ${isXianxia ? 'text-[#FAF2E6]' : 'text-[#3B251B]'}`}>
+                  {currentPalette.label}
+                </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {OUTFIT_PALETTES.map((palette) => {
@@ -216,12 +252,16 @@ export function WardrobeModal({
                       onClick={() => onChangePalette(palette.id)}
                       className={`flex h-11 items-center gap-2.5 rounded-xl border-2 px-3 text-left text-xs font-semibold transition ${
                         selected
-                          ? 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
-                          : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
+                          ? isXianxia
+                            ? 'border-[#E3BC70] bg-[#2D2240] text-[#FAF2E6]'
+                            : 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
+                          : isXianxia
+                            ? 'border-white/12 bg-white/5 text-[#DCD0DE] hover:border-[#C9A462]/50'
+                            : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
                       }`}
                     >
                       <span
-                        className="h-5 w-5 shrink-0 rounded-full border border-[#3B251B]/30 shadow-xs"
+                        className="h-5 w-5 shrink-0 rounded-full border border-black/25 shadow-xs"
                         style={{ backgroundColor: palette.swatch }}
                       />
                       <span className="truncate">{palette.label}</span>
@@ -232,13 +272,20 @@ export function WardrobeModal({
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-bold text-[#6A4A35]">Kiểu tóc</p>
+              <p className={`mb-2 text-xs font-bold ${isXianxia ? 'text-[#E8CFA0]' : 'text-[#6A4A35]'}`}>
+                Kiểu tóc
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 {(
-                  [
-                    ['pigtails', 'Bản chuẩn', 'Dáng thanh thoát'],
-                    ['bob', 'Nhỏ gọn', 'Dáng gọn gàng'],
-                  ] as Array<[HairStyle, string, string]>
+                  isXianxia
+                    ? ([
+                        ['pigtails', 'Bản chuẩn', 'Dáng thanh thoát'],
+                        ['bob', 'Nhỏ gọn', 'Dáng gọn gàng'],
+                      ] as Array<[HairStyle, string, string]>)
+                    : ([
+                        ['pigtails', 'Tóc bím', 'Dễ thương năng động'],
+                        ['bob', 'Tóc ngắn', 'Gọn gàng tinh nghịch'],
+                      ] as Array<[HairStyle, string, string]>)
                 ).map(([style, label, sub]) => {
                   const selected = hairStyle === style;
                   return (
@@ -248,8 +295,12 @@ export function WardrobeModal({
                       onClick={() => onChangeHairStyle(style)}
                       className={`rounded-xl border-2 px-3 py-2.5 text-left transition ${
                         selected
-                          ? 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
-                          : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
+                          ? isXianxia
+                            ? 'border-[#E3BC70] bg-[#2D2240] text-[#FAF2E6]'
+                            : 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
+                          : isXianxia
+                            ? 'border-white/12 bg-white/5 text-[#DCD0DE] hover:border-[#C9A462]/50'
+                            : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
                       }`}
                     >
                       <div className="text-xs font-bold">{label}</div>
@@ -261,18 +312,24 @@ export function WardrobeModal({
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-bold text-[#6A4A35]">Ánh sáng trong nhà &amp; bản đồ</p>
+              <p className={`mb-2 text-xs font-bold ${isXianxia ? 'text-[#E8CFA0]' : 'text-[#6A4A35]'}`}>
+                Ánh sáng trong nhà &amp; bản đồ
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => onChangeTimeOfDay('day')}
                   className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border-2 text-xs font-bold transition ${
                     timeOfDay === 'day'
-                      ? 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
-                      : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
+                      ? isXianxia
+                        ? 'border-[#E3BC70] bg-[#2D2240] text-[#FAF2E6]'
+                        : 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
+                      : isXianxia
+                        ? 'border-white/12 bg-white/5 text-[#DCD0DE] hover:border-[#C9A462]/50'
+                        : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
                   }`}
                 >
-                  <Sun className="h-4 w-4 text-[#C68610]" />
+                  <Sun className="h-4 w-4 text-[#E3BC70]" />
                   <span>Ban ngày</span>
                 </button>
                 <button
@@ -280,12 +337,16 @@ export function WardrobeModal({
                   onClick={() => onChangeTimeOfDay('sunset')}
                   className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border-2 text-xs font-bold transition ${
                     timeOfDay === 'sunset'
-                      ? 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
-                      : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
+                      ? isXianxia
+                        ? 'border-[#E3BC70] bg-[#2D2240] text-[#FAF2E6]'
+                        : 'border-[#3B251B] bg-[#FFF4E0] text-[#3B251B] shadow-[0_2px_0_#3B251B]'
+                      : isXianxia
+                        ? 'border-white/12 bg-white/5 text-[#DCD0DE] hover:border-[#C9A462]/50'
+                        : 'border-[#3B251B]/12 bg-white text-[#5C402C] hover:border-[#3B251B]/35'
                   }`}
                 >
-                  <MoonStar className="h-4 w-4 text-[#6A578F]" />
-                  <span>Hoàng hôn</span>
+                  <MoonStar className="h-4 w-4 text-[#B79CE3]" />
+                  <span>{isXianxia ? 'Đêm trăng' : 'Hoàng hôn'}</span>
                 </button>
               </div>
             </div>
@@ -294,7 +355,11 @@ export function WardrobeModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-[#3B251B] bg-[#C85E54] px-5 text-sm font-bold text-[#FFFDF8] shadow-[0_3px_0_#3B251B] transition hover:bg-[#D46B60] active:translate-y-0.5 active:shadow-[0_1px_0_#3B251B]"
+                className={`inline-flex h-11 w-full items-center justify-center rounded-xl border-2 px-5 text-sm font-bold transition ${
+                  isXianxia
+                    ? 'border-[#E3BC70] bg-[#B62E3A] text-[#FAF2E6] shadow-[0_3px_0_#6B1822] hover:bg-[#C93946] active:translate-y-0.5'
+                    : 'border-[#3B251B] bg-[#C85E54] text-[#FFFDF8] shadow-[0_3px_0_#3B251B] hover:bg-[#D46B60] active:translate-y-0.5'
+                }`}
               >
                 Lưu &amp; trở về phòng khách
               </button>

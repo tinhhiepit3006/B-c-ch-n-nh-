@@ -1,0 +1,6 @@
+{
+  "name": "Bước Chân Nhỏ",
+  "description": "Nguyên mẫu nhân vật bé gái 2D chuyển động mượt mà với hiệu ứng đi bộ, chạy, nhảy, vẫy tay trong khung cảnh đồng cỏ tươi sáng.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

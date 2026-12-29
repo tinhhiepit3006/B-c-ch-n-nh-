@@ -1,4 +1,8 @@
+import dadSpriteUrl from '../assets/images/dad_sprite_1798508743883.jpg';
+import { createSpriteLoader } from './spriteKey';
 import type { DadState, MapTile, WolfState } from './types';
+
+const dadLoader = createSpriteLoader(dadSpriteUrl, 760);
 
 const INK = '#35221D';
 
@@ -490,7 +494,8 @@ export function drawWolf(
 }
 
 /**
- * Draws cozy Dad ("Ba") stepping out of the cottage with a warm lantern to meet his daughter!
+ * Draws Dad ("Ba") using the exact illustrated character sprite matching the user's
+ * reference, taller and broader than the heroine with warm map aura and gentle motion.
  */
 export function drawDad(
   ctx: CanvasRenderingContext2D,
@@ -501,197 +506,58 @@ export function drawDad(
   time: number,
   showAura = true
 ): void {
-  const walkSwing = dad.walking ? Math.sin(dad.phase) : 0;
-  const bob = dad.walking ? -Math.abs(walkSwing) * 4.5 : 0;
-  const wave = !dad.walking ? Math.sin(time * 5.8) * 0.25 : 0;
+  const sprite = dadLoader.get('default', 'none');
+  const walkSin = dad.walking ? Math.sin(dad.phase) : 0;
+  const bob = dad.walking ? -Math.abs(walkSin) * 5.2 : 0;
+  const tilt = dad.walking ? walkSin * 0.05 : 0;
 
-  // Soft ground shadow
+  // Grounded soft shadow beneath his boots
   ctx.save();
-  ctx.fillStyle = 'rgba(28, 44, 28, 0.26)';
+  ctx.fillStyle = 'rgba(26, 36, 32, 0.30)';
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 2, 26 * scale, 10 * scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy + 2, 30 * scale, 11 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // Gentle warm lantern aura on ground around Dad (used on map, hidden on cottage rug)
+  // Subtle warm golden aura around Dad on the gameplay map
   if (showAura && !dad.walking) {
+    const pulse = 1 + Math.sin(time * 2.6) * 0.06;
     ctx.save();
-    const glow = ctx.createRadialGradient(cx, cy - 12 * scale, 2, cx, cy - 12 * scale, 48 * scale);
-    glow.addColorStop(0, 'rgba(255, 224, 128, 0.42)');
-    glow.addColorStop(1, 'rgba(255, 224, 128, 0)');
+    const glow = ctx.createRadialGradient(cx, cy - 18 * scale, 4, cx, cy - 18 * scale, 56 * scale * pulse);
+    glow.addColorStop(0, 'rgba(255, 222, 128, 0.42)');
+    glow.addColorStop(1, 'rgba(255, 222, 128, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy - 12 * scale, 48 * scale, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 18 * scale, 56 * scale * pulse, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
+  if (!sprite) {
+    ctx.save();
+    ctx.fillStyle = '#8C211E';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 58 * scale, 18 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  // Taller than the heroine (172 vs 156) so he reads clearly as her protective father
+  const targetHeight = 172 * scale;
+  const aspect = sprite.width / sprite.height;
+  const drawW = targetHeight * aspect;
+  const drawH = targetHeight;
+
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(dad.facing * scale, scale);
-  ctx.translate(0, bob);
+  ctx.translate(cx, cy + bob * scale);
+  ctx.scale(dad.facing, 1);
+  ctx.rotate(tilt);
 
-  // Back leg (taller adult proportions)
-  ctx.save();
-  ctx.translate(-8, -36);
-  ctx.rotate(walkSwing * 0.52);
-  ctx.fillStyle = '#4B555D';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.roundRect(-7, -2, 14, 34, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#4F352A';
-  ctx.beginPath();
-  ctx.ellipse(3, 32, 10.5, 5.6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(sprite.canvas, -drawW * sprite.footAnchorX, -drawH, drawW, drawH);
 
-  // Front leg
-  ctx.save();
-  ctx.translate(8, -36);
-  ctx.rotate(-walkSwing * 0.52);
-  ctx.fillStyle = '#5B6770';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.roundRect(-7, -2, 14, 34, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#5B3A2C';
-  ctx.beginPath();
-  ctx.ellipse(3, 32, 10.5, 5.6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  // Back arm carrying warm golden lantern
-  ctx.save();
-  ctx.translate(-19, -76);
-  ctx.rotate(-0.2 + walkSwing * 0.35);
-  ctx.fillStyle = '#4D7C5F';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(-6.5, -2, 13, 30, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#F7CFB4';
-  ctx.beginPath();
-  ctx.arc(0, 30, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  // Small glowing lantern dangling from hand
-  ctx.fillStyle = '#FFE074';
-  ctx.beginPath();
-  ctx.roundRect(-6, 34, 12, 14, 3);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  // Cozy sage-green sweater torso (broader & taller)
-  ctx.fillStyle = '#5E9271';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.7;
-  ctx.beginPath();
-  ctx.roundRect(-23, -84, 46, 52, 14);
-  ctx.fill();
-  ctx.stroke();
-
-  // Warm cream shirt collar peek
-  ctx.fillStyle = '#FFF6E5';
-  ctx.beginPath();
-  ctx.moveTo(-10, -84);
-  ctx.lineTo(0, -70);
-  ctx.lineTo(10, -84);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Cozy plaid scarf tie
-  ctx.fillStyle = '#D98E4E';
-  ctx.beginPath();
-  ctx.roundRect(-16, -87, 32, 9.5, 4.5);
-  ctx.fill();
-  ctx.stroke();
-
-  // Front arm waving cheerfully!
-  ctx.save();
-  ctx.translate(21, -74);
-  ctx.rotate(dad.walking ? -walkSwing * 0.48 : -2.25 + wave);
-  ctx.fillStyle = '#5E9271';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(-6.5, -2, 13, 30, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#FFE0C7';
-  ctx.beginPath();
-  ctx.arc(0, 30, 5.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  // Friendly round storybook Dad head
-  ctx.save();
-  ctx.translate(0, -110);
-  ctx.fillStyle = '#FFE0C7';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.7;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 26, 24.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Short warm brown hair cap
-  ctx.fillStyle = '#4B3227';
-  ctx.beginPath();
-  ctx.arc(0, -5, 26.8, Math.PI * 0.92, Math.PI * 2.08);
-  ctx.quadraticCurveTo(17, -8, 12, -14);
-  ctx.quadraticCurveTo(4, -5, -8, -12);
-  ctx.quadraticCurveTo(-17, -8, -25, -2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Rosy friendly cheeks
-  ctx.fillStyle = 'rgba(235, 130, 122, 0.36)';
-  ctx.beginPath();
-  ctx.ellipse(-9, 9, 5.0, 2.9, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(15, 9, 4.3, 2.7, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Kind eyes
-  ctx.fillStyle = '#2B1B18';
-  ctx.beginPath();
-  ctx.arc(-4, 2, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(12, 2, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-3, 0.5, 1.35, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(13, 0.5, 1.15, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Warm reassuring smile
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.3;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 11);
-  ctx.quadraticCurveTo(5, 16, 10, 11);
-  ctx.stroke();
-
-  ctx.restore();
   ctx.restore();
 }
 
@@ -704,7 +570,7 @@ export function drawDadLabel(
 ): void {
   const bob = Math.sin(time * 3.4) * 2.5 * scale;
   ctx.save();
-  ctx.translate(cx, cy - 150 * scale + bob);
+  ctx.translate(cx, cy - 188 * scale + bob);
   ctx.font = `700 ${Math.round(12 * Math.max(0.9, scale * 1.6))}px "Be Vietnam Pro", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

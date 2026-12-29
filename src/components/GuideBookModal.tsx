@@ -88,7 +88,7 @@ function GuideSprite({ kind }: { kind: SpriteKind }) {
           facing: 1,
           phase: 0,
         };
-        drawDad(ctx, w * 0.5, 60, dadState, 0.39, t, false);
+        drawDad(ctx, w * 0.5, 59, dadState, 0.32, t, false);
       } else if (kind === 'key') {
         drawKeyProp(ctx, w * 0.5, 42, 1.05, t);
       } else if (kind === 'berry') {
